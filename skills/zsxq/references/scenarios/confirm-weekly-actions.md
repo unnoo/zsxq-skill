@@ -17,7 +17,7 @@
 - 只把日报/周报整理成稿并发布到星球，或只做复盘、不谈确认后行动 → 使用 [compose-operations-report](compose-operations-report.md)。
 - 只浏览某段主题、查未答提问、直接加精/打标签、直接发帖或只做续费关怀 → 使用对应原子操作或既有场景。
 - 配置日报/周报自动推送 → 不属于本场景。
-- 优化定位、简介或亮点 → 使用 [optimize-group-positioning](optimize-group-positioning.md)。
+- 优化定位或简介 → 使用 [optimize-group-positioning](optimize-group-positioning.md)。
 - 检查设置或判断置顶/欢迎说明是否重写 → 使用 [guide-new-group-setup](guide-new-group-setup.md)。
 - 用户只说「本周」却不补明确起止日期 → 先停下询问，不自行猜测。
 
@@ -154,5 +154,5 @@
 - [compose-operations-report](compose-operations-report.md)：报告生成与发布，不执行本场景的行动闭环。
 - [manage-inbound-questions](manage-inbound-questions.md)：未答提问的只读筛选与优先级。
 - [topic-set](../topic-set.md)、[topic-answer](../topic-answer.md)、[topic-create](../topic-create.md)：具体写入的安全约束。
-- [optimize-group-positioning](optimize-group-positioning.md)：定位、简介和亮点场景。
+- [optimize-group-positioning](optimize-group-positioning.md)：定位与简介优化场景。
 - [guide-new-group-setup](guide-new-group-setup.md)：设置检查和最小补缺。

@@ -12,7 +12,7 @@
 
 ## 不适用情况
 
-- 首要诉求是定位、简介或亮点图诊断与设计 → 使用 [optimize-group-positioning](optimize-group-positioning.md)。
+- 首要诉求是定位或简介诊断与设计 → 使用 [optimize-group-positioning](optimize-group-positioning.md)。
 - 指定日期经营周报与确认后行动 → 使用 [confirm-weekly-actions](confirm-weekly-actions.md)。
 - 只把已经想好的名称或简介写上去 → 使用 [group-settings](../group-settings.md)，仍须确认。
 - 只问退款、费率、资质、审核、发票、嘉宾职责等产品规则 → 使用 [answer-product-docs](answer-product-docs.md)。
@@ -31,7 +31,7 @@
 | 具体对象和内容 | 写入前必填 | 字段全文、主题标题 + `topic_id`、专栏名或其他明确新值 |
 | 用户明确确认 | 写入前必填 | 仅针对已经提出的同一对象、动作和内容 |
 
-沿用主 `SKILL.md` 已选定的通道，不重新探测或混用。出图能力只在用户明确要做图时使用；需要定位或亮点设计时转对应场景，没有出图工具不得承诺生成图片。
+沿用主 `SKILL.md` 已选定的通道，不重新探测或混用。出图能力只在用户明确要做图时使用；需要定位或简介优化时转对应场景，没有出图工具不得承诺生成图片。
 
 ## 使用的原子操作
 
@@ -117,7 +117,7 @@
 - 基础项无明显问题：直接结束，不推销欢迎帖、标签、简介或亮点。
 - 用户只认可方向、说「不错」「可以」「直接改」：仍无写入许可。
 - 官方不支持写入：只给人工说明；涉及价格、支付、收款、退款规则时停止自动操作。
-- 用户改口要优化定位/亮点或做经营周报：转对应场景。
+- 用户改口要优化定位/简介或做经营周报：转对应场景。
 
 ## 用户确认点
 
@@ -158,7 +158,7 @@
 | 传播与互通 | 按真实 `group_id` 生成官方分享链接 | 不编造公众号绑定、二维码、成员转移、合并或转让星主接口 |
 | 试运营与合规 | 使用官方产品文档说明规则，个案进度引导官方渠道 | 不把咨询统计或个案当硬规则，不输出未经验证的红线清单 |
 
-- [optimize-group-positioning](optimize-group-positioning.md)：定位、简介和亮点设计。
+- [optimize-group-positioning](optimize-group-positioning.md)：定位与简介优化。
 - [confirm-weekly-actions](confirm-weekly-actions.md)：经营周报行动闭环。
 - [answer-product-docs](answer-product-docs.md)：官方产品规则问答。
 - [endpoint-catalog](../endpoint-catalog.md)：判断读写能力是否已登记。
