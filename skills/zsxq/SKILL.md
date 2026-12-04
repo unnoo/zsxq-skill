@@ -72,7 +72,7 @@ metadata:
 | 整理精华与标签（加精 / 打标签建议） | → [`scenarios/curate-digest-and-tags.md`](references/scenarios/curate-digest-and-tags.md) |
 | 对照真实内容优化定位和简介 | → [`scenarios/optimize-group-positioning.md`](references/scenarios/optimize-group-positioning.md) |
 | 检查星球设置、判断置顶或入圈须知、逐项确认补缺 | → [`scenarios/guide-new-group-setup.md`](references/scenarios/guide-new-group-setup.md) |
-| 解读指定日期经营周报，给一项行动并在确认后执行 | → [`scenarios/confirm-weekly-actions.md`](references/scenarios/confirm-weekly-actions.md) |
+| 周报/周期诊断且只选一项加精、回答、下周选题或到期关怀，或指定周期只选一条加精/一项未答回答（无经营诊断时，别人向当前账号发起提问的整理、拟稿及后续提交走提问管理，只读加精建议走精华整理；其他执行型仍留闭环；未给日期先补问，授权由闭环判断；优先于普通复盘、精华整理和提问管理；候选/草稿暂不执行仍留闭环；用户明确要求交付报告就走普通报告，附单项建议也不删报告） | → [`scenarios/confirm-weekly-actions.md`](references/scenarios/confirm-weekly-actions.md) |
 | 生成运营日报 / 周报 / 复盘 | → [`scenarios/compose-operations-report.md`](references/scenarios/compose-operations-report.md) |
 | 把星球内容做成日报海报图片（PNG） | → [`scenarios/generate-daily-poster.md`](references/scenarios/generate-daily-poster.md) |
 | 把星球帖子做成竖版动画视频（MP4） | → [`scenarios/generate-video.md`](references/scenarios/generate-video.md) |
@@ -174,7 +174,7 @@ User (user_id) — 已登录账户
 | 精华与标签整理 | 「整理最近主题，该加精加精、该打标签打标签」「哪些帖子值得设精华」 | [`scenarios/curate-digest-and-tags.md`](references/scenarios/curate-digest-and-tags.md) |
 | 定位与简介优化 | 「简介太虚，对照内容重写」「别人看不懂我星球是干嘛的」 | [`scenarios/optimize-group-positioning.md`](references/scenarios/optimize-group-positioning.md) |
 | 新星主设置引导 | 「刚建星球，带我一步步设置」「检查还缺哪些设置」「置顶说明 / 入圈须知要不要重写」 | [`scenarios/guide-new-group-setup.md`](references/scenarios/guide-new-group-setup.md) |
-| 经营周报行动闭环 | 「11/3–11/9 经营情况看看，挑一件我确认后你去做」「这周该加精哪条，我点头你就加」 | [`scenarios/confirm-weekly-actions.md`](references/scenarios/confirm-weekly-actions.md) |
+| 经营周报行动闭环 | 「11/3–11/9 经营情况看看，挑一件我确认后你去做」「这周该加精哪条，我点头你就加」；有周报或按周期诊断意图，且只选一项加精、回答、下周选题或到期关怀行动，或指定周期只选一条加精或一项未答回答（无经营诊断时，别人向当前账号发起提问的整理、拟稿及后续提交走提问管理，只读加精建议走精华整理，均不要求管理权限；其他执行型仍留闭环），命中闭环并优先于普通复盘、普通精华整理和普通提问管理；未给具体日期由闭环补问，是否取得授权由闭环判断，「直接加上」「不用再问」也不是排除条件。只生成报告/复盘、不按单一证据给一项行动或草稿时走普通报告/复盘；用户明确要求交付报告时，无论是否指定完整或固定栏目，都保留普通报告，附带单项行动也不删报告。只整理最近 N 条、没有周期范围意图时走普通精华整理；已有明确目标的单一操作或视频等专用场景不被闭环接管 | [`scenarios/confirm-weekly-actions.md`](references/scenarios/confirm-weekly-actions.md) |
 | 运营日报 / 周报 / 复盘 | 「做今天的运营日报」「做本周运营周报」「复盘过去 7 天运营」 | [`scenarios/compose-operations-report.md`](references/scenarios/compose-operations-report.md) |
 | 生成星球日报海报 | 「生成星球日报海报 / 做张日报图」「把最近内容做成一张海报发群里」 | [`scenarios/generate-daily-poster.md`](references/scenarios/generate-daily-poster.md) |
 | 生成竖版动画视频 | 「帮我把这篇帖子做成视频」「找最近适合做视频的帖子」「生成本周视频」「把星球内容做成视频」 | [`scenarios/generate-video.md`](references/scenarios/generate-video.md) |
@@ -261,7 +261,11 @@ User (user_id) — 已登录账户
 | `set_topic_digested` | `topic_id`, `digested` | 设置/取消精华（星主权限）⚠️ | [`topic-digest.md`](references/topic-digest.md) |
 | `set_topic_tags` | `topic_id`, `titles` | 为主题设置标签（titles 为完整标签集合）⚠️ | [`topic-tags.md`](references/topic-tags.md) |
 | `get_self_question_topics` | `filter`, `count`, `end_time` | 查看自己发起的提问 | — |
-| `get_self_answer_topics` | `filter`（`unanswered`/`answered`）, `count`, `end_time` | 查看别人向我发起的提问（账号级，返回项带 `group` 字段，需按星球过滤） | — |
+| `get_self_answer_topics` | `filter`, `count`, `end_time` | 别人向我发起的提问；按星球过滤 | — |
+
+<!-- cli-only:start -->
+> CLI 查询上述两个提问工具时，筛选参数名为 `topic_filter`；MCP 为 `filter`。
+<!-- cli-only:end -->
 
 > ⚠️ = 写入操作（`set_topic_digested` / `set_topic_tags` 会修改星球内容），执行前必须向用户确认，并遵守[安全规则](#安全规则)与对应 reference 的 `> [!CAUTION]` 块。
 
@@ -274,10 +278,11 @@ User (user_id) — 已登录账户
 | 操作 | 方法与路径 | Reference |
 |------|----------|-----------|
 | 删除主题 | `DELETE /v2/topics/<topic_id>` ⚠️ | [`topic-delete.md`](references/topic-delete.md) |
+| 创建投票 / 复用投票发帖 | `POST /v3/votes`；`POST /v2/groups/<group_id>/topics`（`vote_uid`）⚠️ | [`topic-create.md`](references/topic-create.md) |
 | 读取主题所属专栏 | `GET /v2/topics/<topic_id>/attached_columns` | [`topic-attached-columns.md`](references/topic-attached-columns.md) |
 | 设置主题所属专栏 | `POST /v2/topics/<topic_id>/attached_columns` + body `{"column_ids":[...]}` ⚠️ | [`topic-attached-columns.md`](references/topic-attached-columns.md) |
 
-> ⚠️ = 写入操作，执行前必须向用户确认。设置主题所属专栏为**全量替换**：`column_ids` 会覆盖该主题原有专栏归属，「加入某专栏」须先读现有集合再并入回设，详见 [`topic-attached-columns.md`](references/topic-attached-columns.md)。
+> ⚠️ = 写入操作，执行前必须向用户确认；细节见对应 reference。
 
 ## 用户信息（user）
 

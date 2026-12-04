@@ -87,7 +87,7 @@ MCP 通道恒为 `{success, status_code, body}` 信封，新评论信息（`comm
 <!-- cli-only:start -->
 **两通道步骤相同，仅调用形式不同**：读主题用 CLI `topic +detail`；读评论列表用 CLI `api call get_topic_comments`。
 <!-- cli-only:end -->
-MCP 通道读主题用 `GET /v2/topics/{topic_id}/info`；读评论列表用 `GET /v2/topics/{topic_id}/comments`（分页游标用返回的 `index`）；发评论用上方「## 命令」的调用块（无法上传附件；需带附件时只能带入用户已上传的 `image_ids` / `file_ids`）。
+MCP 读主题用 `GET /v2/topics/{topic_id}/info`、读评论用 `GET /v2/topics/{topic_id}/comments`（按 `index` 翻页），发评论用上方命令；附件仅可带已上传的 `image_ids` / `file_ids`。
 
 顶层评论省略 `replied_comment_id`；楼中楼则把目标评论的 `comment_id` 传给 `replied_comment_id`。
 
@@ -115,7 +115,7 @@ zsxq-cli topic +reply --topic-id 111222333444 --text "回复内容" --reply-to 2
 
 ## 失败语义
 
-写入失败即原子回滚 —— 不会留下空评论或半成品 comment_id。重试前请先确认参数是否合法。
+明确拒绝且未落库才重试。响应未知先查 [主题评论](topic-detail.md#评论与楼中楼)；带附件的一级评论用同端点原始响应，不传裁剪参数。楼中楼写前记录一级评论 ID 与实际 `replied_comment_id`；未命中且有权时按一级评论 ID 查回复串，用能返回目标与附件字段的路径，按实际 `replied_comment_id` 核对回复对象、作者和确认稿；字段缺失或不能归因仍未知、不重发，匹配报可见。
 
 ## 错误说明
 

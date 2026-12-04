@@ -55,20 +55,18 @@ zsxq-cli topic +unschedule --group-id 123456789 --job-id 888
 
 <!-- cli-only:end -->
 
-MCP 通道恒为 `{success, status_code, body}` 信封（DELETE 无业务 body）。
-
 ## 推荐工作流
 
 <!-- cli-only:start -->
 **两通道步骤相同，仅调用形式不同**：核对任务用 CLI `topic +scheduled`。
 <!-- cli-only:end -->
-MCP 通道核对任务用 `GET /v2/groups/{group_id}/scheduled_jobs`；删除用上方「## 命令」的调用块。
+MCP 核对任务用 `GET /v2/groups/{group_id}/scheduled_jobs`，删除见上方。
 
 <!-- cli-only:start -->
 
 ```bash
-# 第一步：列出待执行任务，核对要删的 job_id 与内容
-zsxq-cli topic +scheduled --group-id 123456789
+# 第一步：保存完整目标/内容/时间；纯文本记无附件，附件情况未确认则停止
+zsxq-cli topic +scheduled --group-id 123456789 --json
 
 # 第二步：向用户确认后删除
 zsxq-cli topic +unschedule --group-id 123456789 --job-id 888
@@ -81,7 +79,7 @@ zsxq-cli topic +scheduled --group-id 123456789
 
 ## 失败语义
 
-删除失败任务仍在列表中，到点仍会执行；确认参数后可重试。
+写前存 JSON 快照（星球、`job_id`、类型、完整内容、回答 `topic_id`、附件、发布时间）。纯文本记无附件；目标/内容/时间或附件未确认时不自动删除，告知未取消并请用户立即在客户端核对、手动取消。明确拒绝才可重试；响应未知按 [topic-scheduled](topic-scheduled.md) 回查，不归因本次则未知、不重发。任务到点消失时按发帖/回答路径核对发布状态，与取消结果分报。
 
 ## 错误说明
 

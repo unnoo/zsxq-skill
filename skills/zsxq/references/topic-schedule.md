@@ -91,7 +91,7 @@ CLI 通道还接受 `"2026-08-20 10:00"` / `"2026-08-20T10:00:00"` 这类人读�
 
 <!-- cli-only:end -->
 
-MCP 通道恒为 `{success, status_code, body}` 信封，同样**不返回 job_id**，job_id 需用 `GET /v2/groups/{group_id}/scheduled_jobs` 查询。
+MCP 不返回 `job_id`，须用 `GET /v2/groups/{group_id}/scheduled_jobs` 查询。
 
 ## 推荐工作流
 
@@ -103,7 +103,10 @@ MCP 通道查看任务用 `GET /v2/groups/{group_id}/scheduled_jobs`；创建或
 <!-- cli-only:start -->
 
 ```bash
-# 第一步：查看现有定时任务与配额
+# 第一步：保存 JSON 任务快照（修改含待覆盖字段）
+zsxq-cli topic +scheduled --group-id 123456789 --json
+
+# JSON 不含配额，另用默认表格读取配额
 zsxq-cli topic +scheduled --group-id 123456789
 
 # 第二步：把完整确认稿（内容 + 发布时间）交用户核对后执行
@@ -112,15 +115,15 @@ zsxq-cli topic +schedule \
   --text "确认后的内容" \
   --scheduled-time "2026-08-20 10:00"
 
-# 第三步：验证任务已入队
-zsxq-cli topic +scheduled --group-id 123456789
+# 第三步：用 JSON 回查并核对本次修改字段
+zsxq-cli topic +scheduled --group-id 123456789 --json
 ```
 
 <!-- cli-only:end -->
 
 ## 失败语义
 
-参数校验（内容 / 时间格式 / 14 天窗口）与附件上传失败不会创建任务；创建或修改失败不改变已有任务列表。
+发送前失败才不写入；明确拒绝可修正重试，其余中断按响应未知处理。写前记录匹配 `job_id`、近期主题 ID、请求/生效时间，修改另存待覆盖字段的结构化快照。响应未知按 [topic-scheduled](topic-scheduled.md) 回查：新建排除写前任务，新匹配仅作候选；修改核对原 `job_id` 与确认值，旧任务/原值不算成功。到点未命中按对应路径核对新对象与确认值；改期另核对原计划是否已发布并排除该来源。可见状态与请求结果分报，无法归因则未知、不重发。
 
 ## 错误说明
 

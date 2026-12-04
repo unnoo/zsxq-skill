@@ -62,7 +62,7 @@ zsxq-cli note +edit --note-id 444555666777 --text "新的笔记内容" --json
 | `--clear-files` | `req_data.image_ids: []`（置空） |
 | `--json` | 无对应字段 —— MCP 通道恒为 `{success, status_code, body}` 信封，无格式开关 |
 
-MCP 通道的 `image_ids` 须先 `GET /v2/notes/{note_id}` 读出当前值后原样回传（先读后写，避免误清空附件）；当前值为空且本次不改附件时**不要发送** `image_ids`。
+MCP 的 `image_ids` 先 `GET /v2/notes/{note_id}` 读当前值并原样回传，避免误清附件；当前为空且不改附件时不发送。
 
 ## 推荐工作流
 
@@ -92,7 +92,7 @@ MCP 通道：
 
 ## 失败语义
 
-编辑失败即原子回滚 —— 原内容保留不变。重试前请先确认参数是否合法。
+明确拒绝才未修改，可修正重试；响应未知用 [note-detail](note-detail.md) 读当前内容，仅报可见状态，无法归因本次则未知、不重发。
 
 ## 错误说明
 

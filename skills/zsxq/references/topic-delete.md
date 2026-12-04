@@ -54,7 +54,7 @@ CLI 通道的 `api raw` 与 MCP 通道**仅外壳不同**，请求语义完全�
 <!-- cli-only:start -->
 **两通道步骤相同，仅调用形式不同**：确认主题用 CLI `topic +detail`。
 <!-- cli-only:end -->
-MCP 通道确认主题用 `GET /v2/topics/{topic_id}/info`；删除用上方「## 命令」的调用块。
+MCP 用 `GET /v2/topics/{topic_id}/info` 确认主题，删除见上方命令。
 
 <!-- cli-only:start -->
 
@@ -70,7 +70,7 @@ zsxq-cli api raw --method DELETE --path /v2/topics/88888888888888
 
 ## 失败语义
 
-删除失败即原子回滚 —— 主题保持原状不会被部分删除。
+明确拒绝才未删除，可修正重试；响应未知按原 ID 用 [topic-detail](topic-detail.md) 回查，无法归因本次则未知、不重发。
 
 ## 错误说明
 

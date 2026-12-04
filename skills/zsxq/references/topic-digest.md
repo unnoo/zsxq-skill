@@ -86,7 +86,7 @@ zsxq-cli api call set_topic_digested --params '{"topic_id":"123","digested":true
 
 ## 失败语义
 
-设置为幂等操作，失败即不改变原精华状态，不会产生中间态。
+明确拒绝才未改变，可修正重试；响应未知用 [topic-detail](topic-detail.md) 回查 `digested`。一致仅报当前状态符合，不能证明本次写入；无法归因则本次结果未知、不重发。
 
 ## 错误说明
 

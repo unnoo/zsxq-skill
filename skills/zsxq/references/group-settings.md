@@ -82,14 +82,14 @@ zsxq-cli group +settings --group-id 123456789 --clear-promo-images
 
 <!-- cli-only:end -->
 
-MCP 通道恒为 `{success, status_code, body}` 信封，业务数据在 `body.resp_data`；只能修改名称与简介（背景图 / 亮点图涉及本地上传，不支持）。
+MCP 结果在 `body.resp_data`；只能改名称和简介，不支持背景图/亮点图上传。
 
 ## 推荐工作流
 
 <!-- cli-only:start -->
 **两通道步骤相同，仅调用形式不同**：查星球用 `group +list`。
 <!-- cli-only:end -->
-MCP 通道查星球用 `GET /v2/groups`；写入用上方「## 命令」的调用块。
+MCP 用 `GET /v2/groups` 查星球，按上方命令写入。
 
 <!-- cli-only:start -->
 
@@ -108,7 +108,7 @@ zsxq-cli group +list
 
 ## 失败语义
 
-参数校验或图片上传失败不会修改任何星球资料；上传成功后写入失败则资料保持不变（已上传图片成为未引用的资源，重试会重新上传）。
+发送前失败不修改；明确拒绝可修正重试。响应未知按只读路径或客户端核对字段，仅报当前状态，无法归因本次则未知、不重发。已上传图片可能未引用，重试需重新上传。
 
 ## 错误说明
 

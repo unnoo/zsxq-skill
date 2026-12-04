@@ -16,7 +16,7 @@
 > 2. 发布的内容与类型（普通帖子，可选投票或关联打卡任务 / 提问）
 > 3. 投票主题：投票标题与全部选项；提问主题：向谁提问（对方 user_id）、是否匿名；关联打卡任务时：目标任务的名称与 checkin_id
 > 4. 是否声明 AI 生成（AI 声明模式）
-> 5. 若对草稿做了排版或改写：把**完整确认稿**（标题、正文、标签、附件：用户已提供的附件路径，或宿主上传后返回的 `image_ids` / `file_ids`）交用户核对，待其明确表示”确认发布”后再执行
+> 5. 排版或改写后须确认**完整稿**（标题、正文、标签、附件路径或宿主返回的 `image_ids` / `file_ids`），用户明确说“确认发布”才执行
 
 ## 命令
 
@@ -42,10 +42,23 @@ zsxq-cli topic +create --group-id 123456789 --text "AI 生成的内容" --ai
 # AI 声明模式：aigc / personal_perspective / none
 zsxq-cli topic +create --group-id 123456789 --text "内容" --ai-mode personal_perspective
 
-# 创建带投票的主题
+# 第一步：建票并保存响应中的真实 vote.uid
+zsxq-cli api raw --method POST --path /v3/votes \
+  --body '{"title":"你支持哪个方案？","options":[{"title":"方案A"},{"title":"方案B"},{"title":"方案C"}]}'
+```
+
+仅建票明确成功且已保存真实 `vote.uid` 后才执行第二步；失败或未知均不发帖。第二步以完整确认请求为底稿，只补入 `vote_uid`，标题、附件 ID、Markdown、AI 声明、打卡等保持确认值。极简示例仅适用于无其他字段的纯文本帖：
+
+```bash
+# 第二步：用已保存的真实 UID 和完整确认稿发帖
+zsxq-cli api raw --method POST --path /v2/groups/123456789/topics \
+  --body '{"type":"talk","text":"大家来投票","vote_uid":"已保存的真实UID"}'
+
+# 本地附件投票帖保留封装命令
 zsxq-cli topic +create \
   --group-id 123456789 \
   --text "大家来投票" \
+  --files photo.jpg \
   --vote-title "你支持哪个方案？" \
   --vote-options "方案A,方案B,方案C"
 
@@ -143,7 +156,8 @@ CLI 通道下附件（`--files`）也可作为唯一内容来源。
 
 ## 输出
 
-成功后输出：
+<!-- cli-only:start -->
+快捷命令成功后输出：
 
 ```
 ✓ Topic created
@@ -158,17 +172,22 @@ CLI 通道下附件（`--files`）也可作为唯一内容来源。
 }
 ```
 
-主题状态（类型、`creation_statement`、关联投票等）以 `topic +detail` 的返回为准。关联打卡任务时，响应与 `topic +detail` 中均含 `checkin` 对象（`checkin_id` / `title` / `min_words_count`），可据此核对关联是否生效。
+`api raw` 无此提示行；命令成功后直接返回业务数据，新 ID 取 `topic.topic_id`。
+<!-- cli-only:end -->
 
-MCP 通道恒为 `{success, status_code, body}` 信封，新建主题信息在 `body.resp_data`；正文是否按 markdown 落地、标签是否解析成功，以 `GET /v2/topics/{topic_id}/info` 的返回为准。
+MCP 新 ID 为 `body.resp_data.topic.topic_id`：
+
+```json
+{"body": {"resp_data": {"topic": {"topic_id": "111222333444"}}}}
+```
+
+响应/详情核对状态、markdown、标签、打卡 `checkin_id`；两步投票核对预存 UID，封装投票核对标题和选项。
 
 <!-- cli-only:start -->
-CLI 通道下以 `topic +detail` 的返回为准（JSON 结构与 `body.resp_data` 相同）。
+CLI 校验用 `topic +detail`。
 <!-- cli-only:end -->
 
 ## 推荐工作流
-
-把草稿整理成规范帖子再发布的内容运营流程。下面每一步给出 MCP 通道的调用形式：底层接口工具 `call_zsxq_api` 的调用体（`{method, path, body}`）。
 
 <!-- cli-only:start -->
 下面每一步同时给出 CLI 通道的命令形式：bash 命令。
@@ -176,7 +195,7 @@ CLI 通道下以 `topic +detail` 的返回为准（JSON 结构与 `body.resp_dat
 
 **① 明确主题类型与目标**
 
-确认主题类型（见上方 IMPORTANT）：`talk` 普通帖子（默认）/ 带投票的帖子 / `q&a` 提问，并明确本篇目标（分享观点 / 通知 / 引导讨论 / 收集意见 / 向成员提问等）。同时确认目标星球：
+确认类型、目标和星球（见 IMPORTANT）：`talk`（默认）/ 投票 / `q&a`：
 
 <!-- cli-only:start -->
 
@@ -192,35 +211,51 @@ zsxq-cli group +list
 
 **② 准备正文（排版 / 标签 / 附件）**
 
-按本文件 `## 参数` 支持的能力整理内容，不臆造参数：
+按参数表整理，不臆造参数：
 
-- **排版**：标题、分段、换行都写进正文内容字段（支持 `\n`；MCP 通道为 `req_data.text`）。常见要求——标题简洁、正文分段、结尾加一句引导互动的话；若用户要求“只排版，不改写”，则保留原文观点与立场、仅调整格式。
-- **话题标签**：标签**内嵌在正文 content 里**，形如 `<e type="hashtag" .../>`（与 [topic-detail](topic-detail.md) 的说明一致）。给标签建议时先看星球现有标签体系、尽量对齐以免造重复标签（见 [group-hashtags](group-hashtags.md)；MCP 通道 `{"method": "GET", "path": "/v2/groups/123456789/hashtags"}`）。
-- **图片 / 文件**：云端 MCP 通道**无法上传附件，只能发纯文本**。若用户必须带图 / 文件，需由用户在宿主侧完成上传并把 `image_ids` / `file_ids` 带入请求；用户无法提供时，明确告知当前通道不支持带附件发布（见 [endpoint-catalog](endpoint-catalog.md) 的「通道缺口」）。@成员等富文本同样内嵌在正文中；能力边界一律以 `## 参数` 为准。
+- **排版**：标题、分段、换行写入正文（`\n`；MCP 为 `req_data.text`）；标题简洁、结尾引导互动。“只排版，不改写”时保留观点与立场，仅调格式。
+- **话题标签**：以 `<e type="hashtag" .../>` 内嵌正文（见 [topic-detail](topic-detail.md)）；建议先读 [星球现有标签](group-hashtags.md)，避免重复。
+- **图片 / 文件**：MCP 不能上传附件；须由用户或宿主上传后传入 `image_ids` / `file_ids`，否则只能纯文本（见 [endpoint-catalog](endpoint-catalog.md)「通道缺口」）。@成员等富文本内嵌正文；能力以参数表为准。
 
 <!-- cli-only:start -->
 - **图片 / 文件**：附件上传仅 CLI 通道支持，用 `--files` 直接传本地路径。
 <!-- cli-only:end -->
 
-**③ 发布前把完整确认稿交用户确认（写入意图确认）**
+**③ 确认完整稿**
 
-把整理后的**完整确认稿**——标题、正文、标签、目标星球，以及用户已提供（或宿主已上传）的附件——一并展示给用户，待其明确表示“确认发布”后再执行；默认不直接发帖。此步对应上方 `> [!CAUTION]`。
+展示**完整确认稿**（标题、正文、标签、目标星球及附件；投票帖另含投票标题和全部选项），用户明确说“确认发布”才执行；默认不直接发帖。
 
 **④ 发布**
 
-用户确认后调用本文件 `## 命令`：
+确认后按上方命令发布：
 
 <!-- cli-only:start -->
 
 CLI 通道：
 
+普通帖：
+
 ```bash
 zsxq-cli topic +create --group-id <id> --text "确认后的正文"
 ```
 
+投票帖已有全部附件 ID 时，先单独建票，保存 `vote.uid` 和完整发帖请求，再按失败语义只发一次帖：
+
+```bash
+zsxq-cli api raw --method POST --path /v3/votes \
+  --body '{"title":"确认标题","options":[{"title":"选项A"},{"title":"选项B"}]}'
+```
+
+本地附件投票帖互斥使用封装命令，执行前不单独建票：
+
+```bash
+zsxq-cli topic +create --group-id <id> --text "确认后的正文" \
+  --files photo.jpg --vote-title "确认标题" --vote-options "选项A,选项B"
+```
+
 <!-- cli-only:end -->
 
-MCP 通道（对应上方 MCP 命令块的发布主题调用；提问用 `type:"q&a"` + `questionee_id`）：
+MCP（提问用 `type:"q&a"` + `questionee_id`；投票恢复在原确认请求 `req_data` 填入已保存的 `vote_uid`，其余字段不变，不能完整还原则停止）：
 
 ```json
 {"method": "POST", "path": "/v2/groups/<group_id>/topics", "body": {"req_data": {"type": "talk", "text": "确认后的正文"}}}
@@ -228,7 +263,7 @@ MCP 通道（对应上方 MCP 命令块的发布主题调用；提问用 `type:"
 
 **⑤ 发布后校验（可选）**
 
-用返回的 `topic_id` 拉详情，核对正文与标签是否按预期落地（标签的解析方式见 [topic-detail](topic-detail.md)）：
+按返回 `topic_id` 拉 detail，按上方输出规则核对正文、标签和投票（见 [topic-detail](topic-detail.md)）：
 
 <!-- cli-only:start -->
 
@@ -244,7 +279,16 @@ zsxq-cli topic +detail --topic-id <新建的 topic_id>
 
 ## 失败语义
 
-写入失败即原子回滚 —— 不会留下空主题或半成品 topic_id。重试前请先确认参数是否合法。
+写前记录近期 `topic_id`、请求时间；打卡帖另存目标[任务主题](group-checkins.md#打卡任务主题) ID。明确拒绝才未发布，可修正重试；响应未知按原列表回查，detail 核对作者、时间、标题、正文、附件、`checkin_id` 等确认字段；两步投票另核预存 UID。新匹配仅作候选，无请求关联凭据则本次未知、不重发。建票与发帖分记响应：发帖未发则主题未发布，建票仅响应不明才未知；仅发帖未发送/明确拒绝时可复用已有 `vote.uid` 重试，响应未知先回查；疑似建票但无 UID 时停止恢复、保持未知，不重跑建票。
+
+<!-- cli-only:start -->
+CLI 复用现有投票时，仅可还原完整确认请求（含附件 ID）才重放，否则停止；仅将投票替换为已有 `vote.uid`，保留标题、附件、格式、AI 声明、打卡等：
+
+```bash
+zsxq-cli api raw --method POST --path /v2/groups/<group_id>/topics \
+  --body '{"type":"talk","text":"确认正文","vote_uid":"已有UID"}'
+```
+<!-- cli-only:end -->
 
 ## 错误说明
 

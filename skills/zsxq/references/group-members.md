@@ -114,7 +114,7 @@ MCP 通道恒为 `{success, status_code, body}` 信封，业务数据在 `body.r
 - **查即将到期成员**：用 `scope=regular` + `sort=expired_time` + `order=asc`（最先到期在前），配合 `begin_time`（设为当前时刻）和 `end_time`（设为窗口末端，如 14 天后）圈定时间窗；或直接用 `scope=expired` 拉取已过期成员。
 - **排序字段的适用范围**：`sort=expired_time` 只在 `scope=regular` 或 `scope=expired` 下有效，`sort=number` 只在 `scope=expired` 下有效，其他组合会返回空数组（已实测验证：`scope=all` + `sort=expired_time` 返回空）。
 - **翻页**：响应体不含 `has_more` / 游标字段，需自行判断。
-  - 时间排序（`join_time` / `expired_time` / `update_time`）：当返回条数等于 `count` 时可能还有更多，用最后一条的对应时间推进游标继续拉——`order=asc` 时把 `begin_time` 设为该时间，`order=desc` 时把 `end_time` 设为该时间，直到返回不足 `count` 或为空。
+  - 时间排序：满页时用末条对应时间续拉（`asc` 更新 `begin_time`，`desc` 更新 `end_time`），直至不足 `count` 或为空；游标不推进即停，保留已读并标清单不完整，不重复请求同页。
   - `sort=number`（仅 `scope=expired`）：用上一页返回中最后一条的 `number` 作为下一次的 `page_tag`。
 - `number` 仅当星球启用「成员编号」并已分配时才有；未启用的星球该字段缺失（实测多数星球不返回）。
 - 定位**单个**成员用关键词搜索更直接：底层接口工具 `search_group_members`（`group_id` + `keyword` + `count`）；本接口用于**成批**拉取成员列表。

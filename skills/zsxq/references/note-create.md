@@ -64,11 +64,11 @@ zsxq-cli note +create --text "记录" --files idea.jpg
 }
 ```
 
-MCP 通道恒为 `{success, status_code, body}` 信封，新建笔记信息（`note_id`、`create_time`）在 `body.resp_data`。
+MCP 新建笔记的 `note_id` / `create_time` 在 `body.resp_data`。
 
 ## 推荐工作流
 
-确认内容、创建、回读校验三步，各步调用见上方「## 命令」的调用块。
+确认后创建并回读，调用见上方命令。
 
 <!-- cli-only:start -->
 
@@ -91,7 +91,7 @@ zsxq-cli note +detail --note-id <新建的 note_id>
 
 ## 失败语义
 
-写入失败即原子回滚 —— 不会留下空笔记或半成品 note_id。重试前请先确认参数是否合法。
+明确拒绝且确认未落库才重试；响应未知可查 [note-list](note-list.md)，匹配仅作候选，无法归因本次则未知、不重发。
 
 ## 错误说明
 

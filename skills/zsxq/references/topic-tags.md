@@ -57,14 +57,14 @@ MCP 通道没有 `titles` 数组，需自行把标签构造为 `annotation`：
 
 ## 输出
 
-成功后返回更新后的主题简要信息（含新的标签）；具体字段以实际返回为准。MCP 通道恒为 `{success, status_code, body}` 信封，业务数据在 `body.resp_data`。
+成功返回更新后的主题；MCP 新标签在 `body.resp_data`。
 
 ## 推荐工作流
 
 <!-- cli-only:start -->
 **两通道步骤相同，仅调用形式不同**：查看现有标签用 CLI `topic +detail`。
 <!-- cli-only:end -->
-MCP 通道查看现有标签用 `GET /v2/topics/{topic_id}/info`；设置标签用上方「## 命令」的调用块（需先按规则构造 `annotation`）。
+MCP 用 `GET /v2/topics/{topic_id}/info` 读标签，按上方规则构造 `annotation` 后写入。
 
 <!-- cli-only:start -->
 
@@ -82,7 +82,7 @@ zsxq-cli api call set_topic_tags --params '{"topic_id":"123","titles":["产品",
 
 ## 失败语义
 
-设置失败即不改变原标签，不会产生半更新状态。
+明确拒绝才未改变；重试前重读当前标签，按确认的增删意图重建完整集合，变化时重新确认。响应未知用 [topic-detail](topic-detail.md) 读实际标签，仅报当前集合，无法归因本次则未知、不重发。
 
 ## 错误说明
 
