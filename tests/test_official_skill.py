@@ -22,8 +22,8 @@ def config_for(root: Path, **official_overrides) -> dict:
         "limits": {
             "body_bytes": 32768,
             "resource_bytes": 16384,
-            "resource_count": 100,
-            "total_bytes": 524288,
+            "resource_count": 50,
+            "total_bytes": 262144,
             "description_bytes": 1024,
         },
         "residualForbidden": ["zsxq-cli", "scripts/", "npm ", "npx ", "node "],
@@ -50,8 +50,29 @@ class ConfigTest(unittest.TestCase):
         path = Path(__file__).resolve().parent.parent / "skill-package.json"
         config = og.load_config(path)
         limits = config["official"]["limits"]
-        self.assertEqual(limits.resource_count, 100)
-        self.assertEqual(limits.total_bytes, 524288)
+        self.assertEqual(limits.resource_count, 50)
+        self.assertEqual(limits.total_bytes, 262144)
+
+    def test_public_content_search_docs_are_in_official_bundle(self):
+        root = Path(__file__).resolve().parent.parent
+        config = og.load_config(root / "skill-package.json")
+        report = og.build(config, check_only=True)
+        self.assertIn("references/public-content-search.md", report.files)
+        self.assertIn("references/scenarios/discover-public-content.md", report.files)
+
+        reference = (root / "skills/zsxq/references/public-content-search.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("public_content", reference)
+        self.assertIn("public_preview_content", reference)
+        self.assertIn("原样回传，不要自行加 1 或推算", reference)
+        self.assertNotIn("沿用现有主题内容索引", reference)
+        self.assertNotIn("因未公开正文命中", reference)
+
+        scenario = (
+            root / "skills/zsxq/references/scenarios/discover-public-content.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("原样回传响应返回的 `index`", scenario)
 
     def test_exclude_directory_glob(self):
         self.assertTrue(og.is_excluded("scripts/scenarios/x.js", ["scripts/**"]))
@@ -72,12 +93,12 @@ class ConfigTest(unittest.TestCase):
             self.assertEqual(excluded, ["scripts/x.js"])
 
     def test_validate_sizes_rejects_oversize_resource(self):
-        limits = og.Limits(32768, 16, 100, 524288, 1024)
+        limits = og.Limits(32768, 16, 50, 262144, 1024)
         with self.assertRaises(og.BuildError):
             og.validate_sizes({"SKILL.md": "x", "a.md": "y" * 17}, limits)
 
     def test_validate_sizes_rejects_too_many_resources(self):
-        limits = og.Limits(32768, 16, 1, 524288, 1024)
+        limits = og.Limits(32768, 16, 1, 262144, 1024)
         with self.assertRaises(og.BuildError):
             og.validate_sizes({"SKILL.md": "x", "a.md": "y", "b.md": "z"}, limits)
 
