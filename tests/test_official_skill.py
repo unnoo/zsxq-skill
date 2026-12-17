@@ -22,8 +22,8 @@ def config_for(root: Path, **official_overrides) -> dict:
         "limits": {
             "body_bytes": 32768,
             "resource_bytes": 16384,
-            "resource_count": 50,
-            "total_bytes": 262144,
+            "resource_count": 100,
+            "total_bytes": 524288,
             "description_bytes": 1024,
         },
         "residualForbidden": ["zsxq-cli", "scripts/", "npm ", "npx ", "node "],
@@ -46,6 +46,13 @@ metadata:
 
 
 class ConfigTest(unittest.TestCase):
+    def test_repo_official_limits_match_budget(self):
+        path = Path(__file__).resolve().parent.parent / "skill-package.json"
+        config = og.load_config(path)
+        limits = config["official"]["limits"]
+        self.assertEqual(limits.resource_count, 100)
+        self.assertEqual(limits.total_bytes, 524288)
+
     def test_exclude_directory_glob(self):
         self.assertTrue(og.is_excluded("scripts/scenarios/x.js", ["scripts/**"]))
         self.assertTrue(og.is_excluded("references/scenarios/a/b.md",
@@ -65,12 +72,12 @@ class ConfigTest(unittest.TestCase):
             self.assertEqual(excluded, ["scripts/x.js"])
 
     def test_validate_sizes_rejects_oversize_resource(self):
-        limits = og.Limits(32768, 16, 50, 262144, 1024)
+        limits = og.Limits(32768, 16, 100, 524288, 1024)
         with self.assertRaises(og.BuildError):
             og.validate_sizes({"SKILL.md": "x", "a.md": "y" * 17}, limits)
 
     def test_validate_sizes_rejects_too_many_resources(self):
-        limits = og.Limits(32768, 16, 1, 262144, 1024)
+        limits = og.Limits(32768, 16, 1, 524288, 1024)
         with self.assertRaises(og.BuildError):
             og.validate_sizes({"SKILL.md": "x", "a.md": "y", "b.md": "z"}, limits)
 
