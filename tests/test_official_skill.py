@@ -81,13 +81,25 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("`count` 缺失/不在 1–30", reference)
         self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", reference)
         self.assertNotIn("或拒绝星球外推荐", reference)
-        self.assertIn("付费或需审核星球的公开结果", reference)
-        self.assertIn("无论是否已加入", reference)
-        self.assertIn("正文最多 60 字、回答最多 30 字截断", reference)
+        self.assertIn("主题通常按 `content`（IK）和 `content.char_ngram` 匹配", reference)
+        self.assertIn("特定单候选可能叠加 KNN", reference)
+        self.assertNotIn(
+            "主题匹配 `content`（IK）和 `content.char_ngram`", reference
+        )
         self.assertIn(
+            "付费或需审核星球的公开结果（无论是否已加入）按正文最多 60 字、回答最多 30 字截断",
+            reference,
+        )
+        self.assertIn("其中未加入的只保留关键词出现在公开预览中的主题", reference)
+        self.assertIn("所有未加入星球的公开结果均脱敏 URL", reference)
+        self.assertIn("免费免审核星球返回完整可见文本", reference)
+        self.assertNotIn(
             "未加入星球另只保留关键词出现在公开预览中的主题并脱敏 URL", reference
         )
-        self.assertIn("免费免审核星球返回完整可见文本", reference)
+        self.assertIn(
+            "`tags`（推荐理由标签，空数组表示无推荐标签）", reference
+        )
+        self.assertNotIn("`tags`（空数组表示无标签）", reference)
         self.assertIn("`talk` / `question` / `task` / `solution` / `answer`", reference)
         self.assertNotIn("public_content", reference)
         self.assertNotIn("public_preview_content", reference)
@@ -109,6 +121,20 @@ class ConfigTest(unittest.TestCase):
         self.assertNotIn("或拒绝星球外推荐", scenario)
         self.assertNotIn("拒绝星球外推荐", scenario)
         self.assertIn("要求向公开搜索指定 `group_id` / `group_ids`", scenario)
+        self.assertIn("无需等用户再次要求", scenario)
+
+        skill = (root / "skills/zsxq/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("无命中、结果不相关或不足以回答", skill)
+
+        topic_search = (
+            root / "skills/zsxq/references/topic-search.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("无命中、结果不相关或不足以回答", topic_search)
+
+        search_across = (
+            root / "skills/zsxq/references/scenarios/search-across-groups.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("结果不相关", search_across)
 
         share_links = (
             root / "skills/zsxq/references/share-links.md"
