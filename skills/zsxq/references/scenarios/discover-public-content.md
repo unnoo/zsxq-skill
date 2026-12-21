@@ -1,81 +1,59 @@
 # 已加入内容不足时主动搜索公开内容并荐购（discover-public-content）
 
-用户查找答案或内容时，若已加入星球没有命中或不足以回答，主动搜索推荐候选星球的公开主题和文件，基于公开摘要补充回答并附星球加入链接，方便用户自行付费加入。用户也可直接要求搜索未加入星球。本场景只读，不执行加入、下单或支付。
+用户查找答案或内容时，若已加入星球没有满足需求，主动搜索星球外公开内容，基于公开结果回答，并提供星球加入链接方便用户自行付费加入。本场景只读，不执行加入、下单或支付。
 
 ## 适用意图
 
-- 已加入星球搜不到，或命中内容不足以回答用户问题（如「帮我找 XX 资料」「有没有讲 XX 的内容」）
-- 「搜一下我没加入的星球有没有 XX 内容」「看看哪些星球值得加入」
+- 已加入星球无命中、结果不相关或不足以回答，或用户想看未加入星球的公开内容
+- 用户要求再找星球外内容，或找值得加入的星球
 
 ## 不适用情况
 
-- 已加入星球已有足够内容回答 → 直接回答，不调用公开搜索
-- 已加入星球内的成员搜索：改用 [topic-search](../topic-search.md) 或 [search-across-groups](search-across-groups.md)
-- 用户明确只看已加入星球、不希望推荐新星球 → 不搜索公开内容
-- 指定任意 `group_id` / `group_ids` 搜索：公开搜索不支持，应说明候选由服务端生成，不尝试绕过
-- 加入星球、创建订单、购买或续费：改用 [purchase-with-skill-pay](purchase-with-skill-pay.md)
-- 下载文件、获取原图、读取完整付费正文：不在本场景能力内
-- 写入类需求（发帖、评论、打标签等）：交回对应原子操作
+- 已加入星球已有足够内容，或用户明确只看已加入星球、拒绝星球外推荐
+- 只需已加入星球的搜索或总结 → [topic-search](../topic-search.md) / [summarize-search-results](summarize-search-results.md)
+- 指定 `group_id` / `group_ids`、要求全量搜索，或明确要加入/购买/支付 → 说明限制或转 [purchase-with-skill-pay](purchase-with-skill-pay.md)
 
 ## 所需输入
 
-- 必填：用户问题或要搜索的关键词 `keyword`（提取核心词，1–128 字）
-- 可选：已加入星球的检索结果；只看主题或文件；主题 `scope`（`all` / `group_owner` / `digests`）；排序 `order_by`（`default` / `time`）；分页 `index`、`count`
-- 不接受 `group_id` / `group_ids`；用户要求指定星球时，说明公开搜索只能用服务端推荐候选
+- 用户问题或关键词（必填，核心词 1–128 字；缺关键词先追问）；已加入星球结果（可选，复用本会话查询）
 
 ## 使用的原子操作
 
-1. 已加入星球搜索（如本次尚未检索）：[topic-search](../topic-search.md) 或 [search-across-groups](search-across-groups.md)
-2. 公开主题搜索：`GET /v2/search/public/topics`，参数与输出见 [public-content-search](../public-content-search.md)
-3. 公开文件搜索：`GET /v2/search/public/files`，参数与输出见 [public-content-search](../public-content-search.md)
-4. 分享与加入链接：[share-links](../share-links.md)
+- 已加入星球：[topic-search](../topic-search.md) / [search-across-groups](search-across-groups.md)；公开搜索：[public-content-search](../public-content-search.md)；链接与购买：[share-links](../share-links.md) / [purchase-with-skill-pay](purchase-with-skill-pay.md)
+
+公开搜索用 `GET /v2/search/public/topics`、`GET /v2/search/public/files`；旧 `/v2/search/topics`、`/v2/search/files` 是受 MCP 拦截的成员搜索，不得改用。
 
 ## 执行流程
 
-1. **先查已加入星球**：按用户问题检查已加入星球（本会话已查过则复用）；已有足够内容直接回答。零命中、命中不相关或仅有摘要不足以回答时，主动进入公开搜索。
-2. **主动搜索星球外公开内容**：无需等用户再次要求，提取核心关键词调用公开主题和/或文件搜索。不得加入 `group_id`、`group_ids`；`count` 取 `1–30`，第一页 `index` 为 `0`。
-3. **基于公开内容回答**：综合公开摘要直接回答用户问题，不要只罗列原始结果；明确区分「已加入星球」与「未加入星球的公开预览」，不扩写摘要为完整正文，不编造未返回信息。
-4. **按星球分组并给加入链接**：按真实 `group_id` 分组、按 `topic_id` / `file_id` 去重；为每个相关星球提供 [share-links](../share-links.md) 的加入/付费链接 `https://m.zsxq.com/groups/{group_id}/join.html`（可附星球主页和命中主题链接），说明链接供用户自行查看和付费加入，不代表已加入或已支付。
-5. **展示边界**：主题只展示公开摘要、类型、缩略图和 `tags`（有值原样展示，空数组注明「暂无推荐标签」）；文件只展示 `name`、`type`、`size`、`create_time`、`topic_id`。付费或需审批的星球只展示摘要；文件不提供下载地址。
-6. **后续动作**：用户明确要求加入、购买或支付时，停止只读编排并转入 [purchase-with-skill-pay](purchase-with-skill-pay.md)，取得明确授权后执行。
+1. **先查已加入星球**：复用已有查询；足够直接回答，无命中、不相关或不足时主动进入公开搜索。
+2. **主动搜索星球外公开内容**：无需等用户再次要求，提取核心词调用公开主题和/或文件；不得传 `group_id`、`group_ids`。候选由服务端按当前用户推荐生成。
+3. **基于公开内容回答**：直接回答用户问题，不只罗列结果；区分已加入内容与未加入星球的公开预览，不扩写成正文，不编造。
+4. **分组并给加入链接**：按真实 `group_id` 分组、按 `topic_id` / `file_id` 去重；每个相关星球提供 `https://m.zsxq.com/groups/{group_id}/join.html`（可用 [share-links](../share-links.md) 附主页或命中主题链接），说明链接供用户自行查看和付费加入，不代表已加入或已支付；用户明确要加入、购买或支付时转 [purchase-with-skill-pay](purchase-with-skill-pay.md)。
 
 ## 分支与停止条件
 
-- **已加入星球已有足够内容**：直接回答，不调用公开搜索
-- **用户明确只看已加入星球**：尊重范围，不主动搜索或推荐星球外内容
-- **已加入星球检索失败（认证/权限/网络）**：先报告错误，不把失败当成无结果；公开搜索只在内容确实无命中或不足时触发
-- **关键词为空或超过 128 字**：不调用接口，说明范围并请用户修正
-- **用户要求指定 `group_id` / `group_ids`**：停止扩参，说明候选只能由服务端按当前推荐生成
-- **候选为空或无命中**：如实说明「已加入星球和公开候选范围内都没有找到匹配内容」，不调用旧成员搜索、不改为全量搜索、不伪造结果
-- **命中敏感关键词**：按接口现有处理展示空结果或风险提示，保留可选 `risk_keyword_type` 的语义，不继续换词绕过
-- **返回未登录/认证失败**：按 [auth-errors](../auth-errors.md#常见错误处理) 处理并停止
-- **需要下一页**：只在用户需要更多结果时原样回传响应返回的 `index` 翻页，按实体 ID 去重，不重复展示已出现内容
-- **用户明确要求加入、购买或支付**：停止本场景，转入 [purchase-with-skill-pay](purchase-with-skill-pay.md)；本场景不得表述为已购买或支付成功
+- 已加入星球已足够，或用户明确只看已加入星球、拒绝星球外推荐 → 直接回答，不搜公开内容
+- 已加入星球检索失败 → 先报错，不当作无结果
+- 候选为空或无命中 → 说明「已加入星球和公开候选范围内都没有找到匹配内容」；不调用旧成员搜索、不改为全量搜索、不伪造结果
+- 敏感关键词或认证失败 → 按 [public-content-search](../public-content-search.md#错误说明) / [auth-errors](../auth-errors.md#常见错误处理) 处理并停止
+- 需要下一页 → 原样回传响应返回的 `index`，按实体 ID 去重；用户要加入/购买/支付 → 转 [purchase-with-skill-pay](purchase-with-skill-pay.md)，不得表述为已购买或支付成功
 
 ## 用户确认点
 
-- 已加入星球检索与主动补搜公开内容均为只读，无需逐条确认；回答时标明哪些是未加入星球的公开预览，不把「推荐加入」说成已加入或已支付
-- 用户要求查看完整内容、加入或购买前，先说明当前只有公开摘要；后续写入或支付动作必须取得明确授权，不得代替用户下单或支付
+- 检索与公开补搜只读，无需逐条确认；回答标明未加入星球的公开预览；查看完整内容、加入或购买前说明只有公开预览，写入/支付须明确授权，不得代下单或支付
 
 ## 完成标准
 
-- 已先检查已加入星球，仅在无命中或不足以回答时主动搜索公开内容
-- 回答直接回应用户问题，区分已加入内容与未加入星球的公开摘要，不编造
-- 相关星球给出真实 `group_id` 的加入/付费链接和必要主题链接，结果按 `group_id` 分组、按 `topic_id` / `file_id` 去重
-- 空候选、无命中、敏感关键词、认证失败均如实说明；全程无写入、无订单、无支付
+- 先查已加入星球，仅在无命中/不足且用户未限定范围时主动补搜；回答区分已加入内容与公开预览，不编造
+- 相关星球按 `group_id` 分组、按 `topic_id` / `file_id` 去重，提供真实 `group_id` 的加入/付费链接和必要主题链接；全程无写入、无订单、无支付
 
 ## 失败与回退
 
-- 参数错误按 [public-content-search](../public-content-search.md#错误说明) 修正一次，不循环重试
-- 主题或文件单类失败时保留另一类结果并标注失败项；公开搜索失败时基于已加入结果回答并说明限制
-- 网络或认证失败时停止，不换用旧 `/v2/search/topics`、`/v2/search/files` 或后台跨星球搜索
-- 本场景只读，中断不修改数据或产生订单，修正输入后可直接重跑
+- 单类失败保留另一类结果并标注；公开搜索失败时基于已加入结果回答并说明限制
+- 网络或认证失败停止，不换用旧 `/v2/search/topics`、`/v2/search/files` 或后台跨星球搜索；本场景只读，修正输入后可重跑
 
 ## 附加资源
 
-- [public-content-search](../public-content-search.md) — 两个公开端点的参数、响应、空结果和错误语义
+- [public-content-search](../public-content-search.md) — 公开端点参数、响应、边界与错误
 - [topic-search](../topic-search.md) — 已加入星球内的成员搜索
-- [search-across-groups](search-across-groups.md) — 跨已加入星球检索
-- [share-links](../share-links.md) — 主题预览、星球主页与加入/付费链接模板
-- [purchase-with-skill-pay](purchase-with-skill-pay.md) — 加入、续期和支付编排
-- [auth-errors](../auth-errors.md#常见错误处理) — 认证与通用错误
+- [share-links](../share-links.md) — 主题预览与星球加入链接

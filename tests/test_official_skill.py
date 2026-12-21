@@ -59,13 +59,26 @@ class ConfigTest(unittest.TestCase):
         report = og.build(config, check_only=True)
         self.assertIn("references/public-content-search.md", report.files)
         self.assertIn("references/scenarios/discover-public-content.md", report.files)
+        self.assertIn("references/scenarios/answer-product-docs.md", report.files)
+        self.assertNotIn(
+            "references/scenarios/answer-product-docs.md",
+            config["official"]["exclude"],
+        )
+        self.assertNotIn(
+            "references/scenarios/answer-product-docs/**",
+            config["official"]["exclude"],
+        )
 
         reference = (root / "skills/zsxq/references/public-content-search.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("public_content", reference)
-        self.assertIn("public_preview_content", reference)
-        self.assertIn("原样回传，不要自行加 1 或推算", reference)
+        self.assertIn("content.char_ngram", reference)
+        self.assertIn("xmq_api", reference)
+        self.assertIn("group_id", reference)
+        self.assertIn("原样回传", reference)
+        self.assertIn("60 字", reference)
+        self.assertNotIn("public_content", reference)
+        self.assertNotIn("public_preview_content", reference)
         self.assertNotIn("沿用现有主题内容索引", reference)
         self.assertNotIn("因未公开正文命中", reference)
 
@@ -75,7 +88,9 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("原样回传响应返回的 `index`", scenario)
         self.assertIn("已加入星球", scenario)
         self.assertIn("主动搜索星球外公开内容", scenario)
+        self.assertIn("基于公开内容回答", scenario)
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", scenario)
+        self.assertIn("付费加入", scenario)
 
         share_links = (
             root / "skills/zsxq/references/share-links.md"
