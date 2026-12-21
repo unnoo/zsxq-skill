@@ -77,6 +77,8 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("group_id", reference)
         self.assertIn("原样回传", reference)
         self.assertIn("60 字", reference)
+        self.assertIn("| `count` | **是** |", reference)
+        self.assertIn("`count` 缺失/不在 1–30", reference)
         self.assertNotIn("public_content", reference)
         self.assertNotIn("public_preview_content", reference)
         self.assertNotIn("沿用现有主题内容索引", reference)

@@ -31,7 +31,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 |------|------|------|
 | `keyword` | **是** | 去掉首尾空白后 1–128 字；命中边界见下 |
 | `index` | 否 | 下一页索引；第一页为 `0`，下一页原样回传响应 `index`，勿自行加 1 或推算 |
-| `count` | 否 | 每页 `1–30`；实际可能因公开条件或有效性过滤而少于请求数 |
+| `count` | **是** | 每页 `1–30`；实际可能因公开条件或有效性过滤而少于请求数 |
 | `scope` | 否 | 仅主题：`all`（默认）/ `group_owner` / `digests` |
 | `order_by` | 否 | `default`（默认）/ `time`（从新到旧） |
 
@@ -56,7 +56,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 - **主题**：`topic_id`、`topic_uid`、`group_id`、`group`、`type`、`create_time`、`tags`（空数组表示无标签）、可选 `title` 及 `talk` / `question` / `task` / `solution` 公开内容与缩略图；不含原图、`result.texts` 或 ES 高亮。
 - **文件**：`file_id`、`name`、`type`、`size`、`create_time`、`topic_id`、`group_id`、`group`；不含下载地址、凭证、文件正文或主题内容。
-- `index` 原样回传；`intercepted_count` 是有效性、公开条件或重复过滤的合计数；`highlight_words` 仅含用户关键词。
+- `index` 原样回传；`intercepted_count` 是重复/无效/公开条件过滤计数（不含预览未命中跳过项）；`highlight_words` 仅含用户关键词。
 
 ## 说明
 
@@ -69,7 +69,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 | 症状 | 处理 |
 |------|------|
-| 参数错误（`keyword` 为空/超 128 字、`count` 不在 1–30、`index` 非非负整数、`scope`/`order_by` 非法、携带 `group_id`/`group_ids`） | 修正一次，不循环重试；公开搜索不接受指定星球 |
+| 参数错误（`keyword` 为空/超 128 字、`count` 缺失/不在 1–30、`index` 非非负整数、`scope`/`order_by` 非法、携带 `group_id`/`group_ids`） | 修正一次，不循环重试；公开搜索不接受指定星球 |
 | 未登录或认证失败 | 按 [auth-errors](auth-errors.md#常见错误处理) 处理，不提供匿名替代 |
 | 空数组或命中敏感关键词 | 空数组为合法结果，不改搜全量或旧成员搜索；敏感词沿用现有处理与可选 `risk_keyword_type`，不绕过 |
 
