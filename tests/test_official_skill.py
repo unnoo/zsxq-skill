@@ -79,6 +79,16 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("60 字", reference)
         self.assertIn("| `count` | **是** |", reference)
         self.assertIn("`count` 缺失/不在 1–30", reference)
+        self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", reference)
+        self.assertNotIn("或拒绝星球外推荐", reference)
+        self.assertIn("付费或需审核星球的公开结果", reference)
+        self.assertIn("无论是否已加入", reference)
+        self.assertIn("正文最多 60 字、回答最多 30 字截断", reference)
+        self.assertIn(
+            "未加入星球另只保留关键词出现在公开预览中的主题并脱敏 URL", reference
+        )
+        self.assertIn("免费免审核星球返回完整可见文本", reference)
+        self.assertIn("`talk` / `question` / `task` / `solution` / `answer`", reference)
         self.assertNotIn("public_content", reference)
         self.assertNotIn("public_preview_content", reference)
         self.assertNotIn("沿用现有主题内容索引", reference)
@@ -93,6 +103,12 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("基于公开内容回答", scenario)
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", scenario)
         self.assertIn("付费加入", scenario)
+        self.assertIn("仅为确认未加入的星球提供加入链接", scenario)
+        self.assertIn("不附加入链接", scenario)
+        self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", scenario)
+        self.assertNotIn("或拒绝星球外推荐", scenario)
+        self.assertNotIn("拒绝星球外推荐", scenario)
+        self.assertIn("要求向公开搜索指定 `group_id` / `group_ids`", scenario)
 
         share_links = (
             root / "skills/zsxq/references/share-links.md"

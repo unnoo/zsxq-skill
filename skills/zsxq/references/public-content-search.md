@@ -1,6 +1,6 @@
 # 公开主题与文件搜索（public-content-search）
 
-面向已登录用户：在服务端按当前用户推荐生成的候选星球中搜索公开主题或文件元数据；不开放匿名，不能指定任意星球。
+面向已登录用户：按当前用户推荐候选星球搜索公开主题或文件元数据；不开放匿名。
 
 ## 命令
 
@@ -30,7 +30,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 | 参数 | 必填 | 说明 |
 |------|------|------|
 | `keyword` | **是** | 去掉首尾空白后 1–128 字；命中边界见下 |
-| `index` | 否 | 下一页索引；第一页为 `0`，下一页原样回传响应 `index`，勿自行加 1 或推算 |
+| `index` | 否 | 第一页为 `0`；下一页原样回传响应 `index`，勿自行加 1 或推算 |
 | `count` | **是** | 每页 `1–30`；实际可能因公开条件或有效性过滤而少于请求数 |
 | `scope` | 否 | 仅主题：`all`（默认）/ `group_owner` / `digests` |
 | `order_by` | 否 | `default`（默认）/ `time`（从新到旧） |
@@ -47,22 +47,22 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 ## 命中与公开边界
 
-- **主题与文件**：`search_service` 复用现有主题索引，匹配 `content`（IK）和 `content.char_ngram`（候选过滤后若仅剩 1 个向量白名单星球且关键词不少于 2 字，可能叠加 KNN 条件）；不检索附件文本。文件按 `name` / `name.char_ngram` 匹配，仅返回元数据，不提供下载地址或正文；主题图片仅缩略图。
-- **公开过滤（`xmq_api`）**：ES 命中后由 `xmq_api` 复核可见性与参与者状态。未加入且付费或需审核的星球只保留关键词出现在公开预览中的主题，正文最多 60 字、回答最多 30 字，URL 脱敏；免费免审核星球可返回完整可见文本（未加入 URL 仍脱敏），不因付费或审核获得额外权限。
+- **主题与文件**：主题匹配 `content`（IK）和 `content.char_ngram`，不检索附件文本；文件匹配 `name` / `name.char_ngram`，仅返回元数据，不提供下载地址或正文；主题图片仅缩略图。
+- **公开过滤（`xmq_api`）**：ES 命中后由 `xmq_api` 复核可见性与参与者状态。付费或需审核星球的公开结果（无论是否已加入）均按正文最多 60 字、回答最多 30 字截断；未加入星球另只保留关键词出现在公开预览中的主题并脱敏 URL。免费免审核星球返回完整可见文本（未加入 URL 仍脱敏）。
 
 ## 输出
 
 `body.resp_data` 含 `index`、`topics` 或 `files`、`intercepted_count`、`highlight_words`，风险关键词可能带 `risk_keyword_type`；空结果返回空数组。
 
-- **主题**：`topic_id`、`topic_uid`、`group_id`、`group`、`type`、`create_time`、`tags`（空数组表示无标签）、可选 `title` 及 `talk` / `question` / `task` / `solution` 公开内容与缩略图；不含原图、`result.texts` 或 ES 高亮。
+- **主题**：`topic_id`、`topic_uid`、`group_id`、`group`、`type`、`create_time`、`tags`（空数组表示无标签）、可选 `title`、`digested` / `sticky` / `anonymous` 及 `talk` / `question` / `task` / `solution` / `answer` 公开内容与缩略图；不含原图、`result.texts` 或 ES 高亮。
 - **文件**：`file_id`、`name`、`type`、`size`、`create_time`、`topic_id`、`group_id`、`group`；不含下载地址、凭证、文件正文或主题内容。
-- `index` 原样回传；`intercepted_count` 是重复/无效/公开条件过滤计数（不含预览未命中跳过项）；`highlight_words` 仅含用户关键词。
+- `index` 原样回传；`intercepted_count` 为重复/无效/公开条件过滤计数（不含预览未命中跳过项）；`highlight_words` 仅含用户关键词。
 
 ## 说明
 
-- 仅登录用户可用；候选每次按当前用户重算、不缓存并去重（最多 500 个），调用方不能指定或扩充；空候选直接返回空数组，不调用 ES、不退化为全量搜索。
+- 候选实时重算、去重（最多 500 个），不可指定或扩充；空候选返回空数组，不调 ES、不退化为全量搜索。
 - 主题/文件分别按 `topic_id` / `file_id` 去重，同一星球允许多条；翻页按实体 ID 去重。
-- 已加入星球无结果或不足，且用户未限定只看已加入星球或拒绝星球外推荐时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜并附加入链接。
+- 已加入星球无结果或不足，且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜，仅为确认未加入的星球附加入链接。
 - 旧 `/v2/search/topics`、`/v2/search/files` 是受 MCP 拦截的成员搜索，不得改用或绕过；本接口只读，不加入、不下单、不支付。
 
 ## 错误说明
@@ -77,5 +77,5 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 ## 参考
 
-- [share-links](share-links.md) — 主题预览与星球加入链接
-- [topic-search](topic-search.md) — 已加入星球内的成员搜索
+- [share-links](share-links.md) — 主题与星球链接
+- [topic-search](topic-search.md) — 已加入星球内搜索
