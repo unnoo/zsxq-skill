@@ -68,6 +68,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 - 主题和文件分别按 `topic_id` / `file_id` 去重；同一星球允许返回多条主题或文件。翻页时始终使用响应返回的 `index`，并按实体 ID 去重。
 - 主题检索只匹配公开索引字段：免费且无需审核的星球匹配完整公开文本；付费、需要审批或策略未知的星球只匹配与响应摘要同口径的公开预览文本（正文最多 60 字、回答最多 30 字）。不匹配完整正文、附件文本或向量；响应只返回公开摘要，不返回正文、原图或正文高亮片段。
 - 文件搜索只覆盖文件名，仅用于判断是否值得进一步了解，不提供下载能力。
+- 已加入星球搜索无结果或不足以回答用户问题时，按 [discover-public-content](scenarios/discover-public-content.md) 主动补充搜索公开内容，基于公开摘要回答并提供星球加入链接。
 - 旧 `/v2/search/topics`、`/v2/search/files` 是成员搜索路径且受 MCP 拦截，不得用于公开内容发现，也不得尝试绕过拦截。
 - 本接口只读，不加入星球、不创建订单、不执行支付；需要加入或购买时交给对应场景并取得用户明确授权。
 
@@ -88,6 +89,6 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 ## 参考
 
 - [share-links](share-links.md) — 用真实 `group_id` / `topic_id` 拼接主题预览与星球链接
-- [discover-public-content](scenarios/discover-public-content.md) — 公开内容发现与荐购场景
+- [discover-public-content](scenarios/discover-public-content.md) — 已加入内容不足时的公开内容补充搜索、回答与加入链接
 - [topic-search](topic-search.md) — 已加入星球内的成员搜索
 - [SKILL.md](../SKILL.md) — 能力索引与安全规则

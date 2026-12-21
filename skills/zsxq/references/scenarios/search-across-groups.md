@@ -43,7 +43,7 @@
 - 星球名称重名或范围不清 → 列候选让用户确认，不猜。
 - 某个星球权限拒绝 → 记录并未查该星球，继续其他已授权目标；不换路径或参数绕过。
 - 某星球零命中 → 只表示本次查询未命中，不等于该星球没有相关内容。
-- 首批不足以回答 → 报告缺口，由用户决定是否增加星球、时间窗或页数。
+- 首批不足以回答 → 先按 [discover-public-content](discover-public-content.md) 主动补搜未加入星球的公开内容，用公开摘要补充回答并附星球加入链接；仍不足时再报告缺口，由用户决定是否增加星球、时间窗或页数。
 - 检索结果只有摘要 → 精读后再下结论或引用，不把预览当完整正文。
 
 ## 用户确认点
@@ -68,3 +68,4 @@
 - [topic-search](../topic-search.md) — 语义与关键词检索参数
 - [topic-detail](../topic-detail.md) — 主题精读与长文边界
 - [summarize-search-results](summarize-search-results.md) — 单星球搜索总结
+- [discover-public-content](discover-public-content.md) — 已加入内容不足时的公开内容补充搜索与加入链接

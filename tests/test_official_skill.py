@@ -73,6 +73,14 @@ class ConfigTest(unittest.TestCase):
             root / "skills/zsxq/references/scenarios/discover-public-content.md"
         ).read_text(encoding="utf-8")
         self.assertIn("原样回传响应返回的 `index`", scenario)
+        self.assertIn("已加入星球", scenario)
+        self.assertIn("主动搜索星球外公开内容", scenario)
+        self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", scenario)
+
+        share_links = (
+            root / "skills/zsxq/references/share-links.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", share_links)
 
     def test_exclude_directory_glob(self):
         self.assertTrue(og.is_excluded("scripts/scenarios/x.js", ["scripts/**"]))
