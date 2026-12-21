@@ -141,6 +141,20 @@ class ConfigTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", share_links)
 
+    def test_high_level_routing_leaves_join_links_to_scenario(self):
+        root = Path(__file__).resolve().parent.parent
+        routing_files = [
+            "skills/zsxq/SKILL.md",
+            "skills/zsxq/references/topic-search.md",
+            "skills/zsxq/references/scenarios/search-across-groups.md",
+            "skills/zsxq/references/scenarios/summarize-search-results.md",
+        ]
+        for rel in routing_files:
+            text = (root / rel).read_text(encoding="utf-8")
+            self.assertIn("discover-public-content", text, rel)
+            self.assertNotIn("并附星球加入链接", text, rel)
+            self.assertNotIn("并给加入链接", text, rel)
+
     def test_exclude_directory_glob(self):
         self.assertTrue(og.is_excluded("scripts/scenarios/x.js", ["scripts/**"]))
         self.assertTrue(og.is_excluded("references/scenarios/a/b.md",

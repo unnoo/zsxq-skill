@@ -164,14 +164,14 @@ User (user_id) — 已登录账户
 
 ## 场景（Scenarios）
 
-场景表达业务目标，由多个原子操作编排而成。SKILL.md 只链接场景入口，流程细节见入口文档。搜索类请求先查已加入星球；无命中、结果不相关或不足以回答、且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 `discover-public-content` 主动补搜公开内容并附星球加入链接。
+场景表达业务目标，由多个原子操作编排而成。SKILL.md 只链接场景入口，流程细节见入口文档。搜索类请求先查已加入星球；无命中、结果不相关或不足以回答、且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 `discover-public-content` 主动补搜公开内容。
 
 | 场景 | 触发语 | 入口 |
 |------|--------|------|
 | 每日巡场 | 「每日巡场 / 巡检星球」「看看今天有什么要处理的」 | [`scenarios/daily-patrol.md`](references/scenarios/daily-patrol.md) |
 | 星球AI搜索总结 | 「总结这个星球里和 XX 相关的内容」「搜不到，列出最贴近的主题」 | [`scenarios/summarize-search-results.md`](references/scenarios/summarize-search-results.md) |
 | 跨星球检索 | 「在我这些星球里找 XX」「比较几个星球对 XX 的讨论」 | [`scenarios/search-across-groups.md`](references/scenarios/search-across-groups.md) |
-| 公开内容补充搜索与荐购 | 已加入星球搜不到或不足以回答时主动补搜公开内容并给加入链接；或「搜一下我没加入的星球有没有 XX」「找值得加入的星球」 | [`scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
+| 公开内容补充搜索与荐购 | 已加入星球搜不到或不足以回答时主动补搜公开内容；或「搜一下我没加入的星球有没有 XX」「找值得加入的星球」 | [`scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
 | 评论区运营 | 「整理评论区问题给我回复」「找出没回复的评论、起草回复」 | [`scenarios/triage-comments.md`](references/scenarios/triage-comments.md) |
 | 提问管理 | 「找出别人向我提问但我还没回答的」「按优先级整理待回答提问」 | [`scenarios/manage-inbound-questions.md`](references/scenarios/manage-inbound-questions.md) |
 | 精华与标签整理 | 「整理最近主题，该加精加精、该打标签打标签」「哪些帖子值得设精华」 | [`scenarios/curate-digest-and-tags.md`](references/scenarios/curate-digest-and-tags.md) |

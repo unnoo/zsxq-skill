@@ -91,7 +91,7 @@ CLI shortcut 默认表格输出；`--json` 返回完整主题。CLI 通道无条
 1. 用 [group-list](group-list.md) 确认 `group_id`，按意图选择语义或关键词路径。
 2. 多次查询按 `topic_id` 去重并保留来源；入选主题用 [topic-detail](topic-detail.md) 精读后再总结。
 3. 输出查询范围和零命中/截断情况；需要链接时按 [share-links](share-links.md) 拼接。
-4. 已加入星球无命中、结果不相关或不足以回答、且用户是在找答案或内容、未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 主动补搜未加入星球的公开内容，基于公开内容回答并附星球加入链接。
+4. 已加入星球无命中、结果不相关或不足以回答、且用户是在找答案或内容、未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 主动补搜未加入星球的公开内容，基于公开内容回答。
 
 ## 错误说明
 
