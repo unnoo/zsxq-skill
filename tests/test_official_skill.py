@@ -46,6 +46,123 @@ metadata:
 
 
 class ConfigTest(unittest.TestCase):
+    def test_repo_official_limits_match_budget(self):
+        path = Path(__file__).resolve().parent.parent / "skill-package.json"
+        config = og.load_config(path)
+        limits = config["official"]["limits"]
+        self.assertEqual(limits.resource_count, 100)
+        self.assertEqual(limits.total_bytes, 524288)
+
+    def test_public_content_search_docs_are_in_official_bundle(self):
+        root = Path(__file__).resolve().parent.parent
+        config = og.load_config(root / "skill-package.json")
+        report = og.build(config, check_only=True)
+        self.assertIn("references/public-content-search.md", report.files)
+        self.assertIn("references/scenarios/discover-public-content.md", report.files)
+        self.assertIn("references/scenarios/answer-product-docs.md", report.files)
+        self.assertIn(
+            "references/scenarios/answer-product-docs/answer-policy.md",
+            report.files,
+        )
+        self.assertIn(
+            "references/scenarios/answer-product-docs/doc-index.md",
+            report.files,
+        )
+        self.assertNotIn(
+            "references/scenarios/answer-product-docs.md",
+            config["official"]["exclude"],
+        )
+        self.assertNotIn(
+            "references/scenarios/answer-product-docs/**",
+            config["official"]["exclude"],
+        )
+
+        reference = (root / "skills/zsxq/references/public-content-search.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("content.char_ngram", reference)
+        self.assertIn("xmq_api", reference)
+        self.assertIn("group_id", reference)
+        self.assertIn("原样回传", reference)
+        self.assertIn("60 字", reference)
+        self.assertIn("| `count` | **是** |", reference)
+        self.assertIn("`count` 缺失/不在 1–30", reference)
+        self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", reference)
+        self.assertNotIn("或拒绝星球外推荐", reference)
+        self.assertIn("主题通常按 `content`（IK）和 `content.char_ngram` 匹配", reference)
+        self.assertIn("特定单候选可能叠加 KNN", reference)
+        self.assertNotIn(
+            "主题匹配 `content`（IK）和 `content.char_ngram`", reference
+        )
+        self.assertIn(
+            "付费或需审核星球的公开结果（无论是否已加入）按正文最多 60 字、回答最多 30 字截断",
+            reference,
+        )
+        self.assertIn("其中未加入的只保留关键词出现在公开预览中的主题", reference)
+        self.assertIn("所有未加入星球的公开结果均脱敏 URL", reference)
+        self.assertIn("免费免审核星球返回完整可见文本", reference)
+        self.assertNotIn(
+            "未加入星球另只保留关键词出现在公开预览中的主题并脱敏 URL", reference
+        )
+        self.assertIn(
+            "`tags`（推荐理由标签，空数组表示无推荐标签）", reference
+        )
+        self.assertNotIn("`tags`（空数组表示无标签）", reference)
+        self.assertIn("`talk` / `question` / `task` / `solution` / `answer`", reference)
+        self.assertNotIn("public_content", reference)
+        self.assertNotIn("public_preview_content", reference)
+        self.assertNotIn("沿用现有主题内容索引", reference)
+        self.assertNotIn("因未公开正文命中", reference)
+
+        scenario = (
+            root / "skills/zsxq/references/scenarios/discover-public-content.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("原样回传响应返回的 `index`", scenario)
+        self.assertIn("已加入星球", scenario)
+        self.assertIn("主动搜索星球外公开内容", scenario)
+        self.assertIn("基于公开内容回答", scenario)
+        self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", scenario)
+        self.assertIn("付费加入", scenario)
+        self.assertIn("仅为确认未加入的星球提供加入链接", scenario)
+        self.assertIn("不附加入链接", scenario)
+        self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", scenario)
+        self.assertNotIn("或拒绝星球外推荐", scenario)
+        self.assertNotIn("拒绝星球外推荐", scenario)
+        self.assertIn("要求向公开搜索指定 `group_id` / `group_ids`", scenario)
+        self.assertIn("无需等用户再次要求", scenario)
+
+        skill = (root / "skills/zsxq/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("无命中、结果不相关或不足以回答", skill)
+
+        topic_search = (
+            root / "skills/zsxq/references/topic-search.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("无命中、结果不相关或不足以回答", topic_search)
+
+        search_across = (
+            root / "skills/zsxq/references/scenarios/search-across-groups.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("结果不相关", search_across)
+
+        share_links = (
+            root / "skills/zsxq/references/share-links.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", share_links)
+
+    def test_high_level_routing_leaves_join_links_to_scenario(self):
+        root = Path(__file__).resolve().parent.parent
+        routing_files = [
+            "skills/zsxq/SKILL.md",
+            "skills/zsxq/references/topic-search.md",
+            "skills/zsxq/references/scenarios/search-across-groups.md",
+            "skills/zsxq/references/scenarios/summarize-search-results.md",
+        ]
+        for rel in routing_files:
+            text = (root / rel).read_text(encoding="utf-8")
+            self.assertIn("discover-public-content", text, rel)
+            self.assertNotIn("并附星球加入链接", text, rel)
+            self.assertNotIn("并给加入链接", text, rel)
+
     def test_exclude_directory_glob(self):
         self.assertTrue(og.is_excluded("scripts/scenarios/x.js", ["scripts/**"]))
         self.assertTrue(og.is_excluded("references/scenarios/a/b.md",

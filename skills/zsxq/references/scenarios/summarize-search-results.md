@@ -122,6 +122,7 @@
 - **星球名命中多个**：列出候选，不自选
 - **调用失败**：原样告诉用户错误信息后停止，见 [topic-search](../topic-search.md#错误说明) 与 [auth-errors](../auth-errors.md#常见错误处理)
 - **检索为空**：不输出列表，按第 4 步的空结果文案，并按第 3 步决定是否给候选
+- **当前星球没有合格内容或不足以回答，且用户未限定只看该星球或已加入星球、未拒绝推荐星球外内容**：按 [discover-public-content](discover-public-content.md) 主动补搜未加入星球的公开内容，用公开内容单独补充回答，不并入本场景正文打分
 - **结果已展示完**：写「相关主题已经展示完。可补充关键词，或去搜索结果里看看。」不重复已展示主题
 - **要更多召回**：语义检索没有翻页，可换相关词或改用关键词检索；关键词检索按 [topic-search](../topic-search.md) 使用返回的 `index` 翻页，不补造游标
 
@@ -153,4 +154,5 @@
 - 补正文：[topic-detail](../topic-detail.md)
 - 解析星球：[group-list](../group-list.md)
 - 主题链接：[share-links](../share-links.md)
+- 星球外补充搜索与加入链接：[discover-public-content](discover-public-content.md)
 - 认证与通用错误：[auth-errors](../auth-errors.md#常见错误处理)
