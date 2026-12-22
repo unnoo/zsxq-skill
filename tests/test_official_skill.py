@@ -50,8 +50,8 @@ class ConfigTest(unittest.TestCase):
         path = Path(__file__).resolve().parent.parent / "skill-package.json"
         config = og.load_config(path)
         limits = config["official"]["limits"]
-        self.assertEqual(limits.resource_count, 50)
-        self.assertEqual(limits.total_bytes, 262144)
+        self.assertEqual(limits.resource_count, 100)
+        self.assertEqual(limits.total_bytes, 524288)
 
     def test_public_content_search_docs_are_in_official_bundle(self):
         root = Path(__file__).resolve().parent.parent
@@ -60,6 +60,14 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("references/public-content-search.md", report.files)
         self.assertIn("references/scenarios/discover-public-content.md", report.files)
         self.assertIn("references/scenarios/answer-product-docs.md", report.files)
+        self.assertIn(
+            "references/scenarios/answer-product-docs/answer-policy.md",
+            report.files,
+        )
+        self.assertIn(
+            "references/scenarios/answer-product-docs/doc-index.md",
+            report.files,
+        )
         self.assertNotIn(
             "references/scenarios/answer-product-docs.md",
             config["official"]["exclude"],

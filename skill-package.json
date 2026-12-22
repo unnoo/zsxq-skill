@@ -20,8 +20,8 @@
     "limits": {
       "body_bytes": 32768,
       "resource_bytes": 16384,
-      "resource_count": 50,
-      "total_bytes": 262144,
+      "resource_count": 100,
+      "total_bytes": 524288,
       "description_bytes": 1024
     },
     "residualForbidden": [
