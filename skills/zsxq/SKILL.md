@@ -94,7 +94,7 @@ metadata:
 | 查看星球标签 | → [`references/group-hashtags.md`](references/group-hashtags.md) |
 | 查看星球拉黑成员 / 黑名单 | → [`references/group-members.md#拉黑成员名单`](references/group-members.md#拉黑成员名单) |
 | 在星球内搜索内容（语义 / 关键词） | → [`references/topic-search.md`](references/topic-search.md) |
-| 已加入内容不足时补搜公开内容并推荐星球（公开主题 / 文件、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
+| 已加入内容不足时补搜公开内容并推荐星球（公开主题 / 文件、可点击预览图、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
 | 跨星球检索与比较观点 | → [`scenarios/search-across-groups.md`](references/scenarios/search-across-groups.md) |
 | 把星球内搜索结果做成 AI 总结 | → [`scenarios/summarize-search-results.md`](references/scenarios/summarize-search-results.md) |
 | 查看帖子详情 | → [`references/topic-detail.md`](references/topic-detail.md) |

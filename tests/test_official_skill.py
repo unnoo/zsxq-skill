@@ -108,6 +108,8 @@ class ConfigTest(unittest.TestCase):
         self.assertIn(
             "`tags`（推荐理由标签，空数组表示无推荐标签）", reference
         )
+        self.assertIn("`images[].thumbnail.url`", reference)
+        self.assertIn("展示可点击主题预览图", reference)
         self.assertNotIn("`tags`（空数组表示无标签）", reference)
         self.assertIn("`talk` / `question` / `task` / `solution` / `answer`", reference)
         self.assertNotIn("public_content", reference)
@@ -133,6 +135,9 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("无需等用户再次要求", scenario)
         self.assertIn("表格或列表的链接列使用主题链接", scenario)
         self.assertIn("不要用加入链接替代主题链接", scenario)
+        self.assertIn("图片地址使用接口返回的 `images[].thumbnail.url`", scenario)
+        self.assertIn("点击目标使用该主题链接", scenario)
+        self.assertIn("宿主不支持图片或缩略图不可用时退化为纯文本主题链接", scenario)
 
         skill = (root / "skills/zsxq/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("无命中、结果不相关或不足以回答", skill)
@@ -152,6 +157,12 @@ class ConfigTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", share_links)
         self.assertIn("在保留主题链接的同时提供加入/付费页", share_links)
+        self.assertIn(
+            "[![主题预览](https://<thumbnail-url>)](https://wx.zsxq.com/group/{group_id}/topic/{topic_id})",
+            share_links,
+        )
+        self.assertIn("将 `https://<thumbnail-url>` 替换为公开响应返回的 `images[].thumbnail.url`", share_links)
+        self.assertIn("点击图片进入主题页", share_links)
 
     def test_high_level_routing_leaves_join_links_to_scenario(self):
         root = Path(__file__).resolve().parent.parent

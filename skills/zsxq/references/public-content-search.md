@@ -54,7 +54,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 `body.resp_data` 含 `index`、`topics` 或 `files`、`intercepted_count`、`highlight_words`，风险词可带 `risk_keyword_type`；空结果返回空数组。
 
-- **主题**：`topic_id`、`topic_uid`、`group_id`、`group`、`type`、`create_time`、`tags`（推荐理由标签，空数组表示无推荐标签）、可选 `title`、`digested` / `sticky` / `anonymous` 及 `talk` / `question` / `task` / `solution` / `answer` 公开内容与缩略图；不含原图、`result.texts` 或 ES 高亮。
+- **主题**：`topic_id`、`topic_uid`、`group_id`、`group`、`type`、`create_time`、`tags`（推荐理由标签，空数组表示无推荐标签）、可选 `title`、`digested` / `sticky` / `anonymous` 及 `talk` / `question` / `task` / `solution` / `answer` 公开内容与缩略图（`images[].thumbnail.url` / `width` / `height`）；不含原图、`result.texts` 或 ES 高亮。
 - **文件**：`file_id`、`name`、`type`、`size`、`create_time`、`topic_id`、`group_id`、`group`；无下载地址、凭证、文件正文或主题内容。
 - `index` 原样回传；`intercepted_count` 为重复/无效/公开条件过滤计数（不含预览未命中跳过项）；`highlight_words` 仅含用户关键词。
 
@@ -62,7 +62,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 - 候选实时重算、去重（最多 500 个），不可指定/扩充；空候选返回空数组，不调 ES、不退化全量。
 - 主题/文件分别按 `topic_id` / `file_id` 去重，同星球允许多条；翻页按实体 ID 去重。
-- 已加入无结果或不足，且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜；结果条目附主题链接，仅对确认未加入星球另附加入链接。
+- 已加入无结果或不足，且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜；结果条目附主题链接，有公开缩略图时按 [share-links](share-links.md) 展示可点击主题预览图，仅对确认未加入星球另附加入链接。
 - 旧 `/v2/search/topics`、`/v2/search/files` 是受 MCP 拦截的成员搜索，不得改用或绕过；本接口只读，不加入、不下单、不支付。
 
 ## 错误说明
