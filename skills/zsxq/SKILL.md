@@ -2,7 +2,7 @@
 name: zsxq
 description: "知识星球 CLI（zsxq-cli）与 MCP 操作指南。用户提到知识星球、zsxq、小密圈、星球、登录认证、发帖、评论/楼中楼、回答、编辑/删除主题、定时发布、投票、问答、打卡、markdown、AI 声明、置顶、精华、标签、成员/成员概况、拉黑/黑名单、足迹、分享链接、NPS、Skill Pay、微信支付、付费加入/续费/礼品卡/付费提问/赞赏/轻读、group_id、topic_id、comment_id，或需要查看/搜索/发布/管理内容、语义检索、关键词搜索、跨星球检索、公开内容搜索、未加入星球搜索、公开主题/文件搜索、内容不足补搜、星球加入链接、荐购发现、星球 AI 搜索总结、读取精华列表/专栏主题/打卡主题、官方运营大盘/昨日活跃/近30日日均/昨日收入、运营日报周报、经营周报行动闭环、定位/简介优化、新星主设置引导、置顶/入圈须知重写判断、每日巡场、评论区运营、提问管理、精华标签整理、风险监控、批量打标签、续费关怀、专栏收录、修改星球设置、调用 api call/api raw/call_zsxq_api、接入 MCP/api-key，或询问退款/费率/提现/发票/认证/审核/封禁/用户协议等产品规则，以及迁移旧版知识星球 skill 时，必须使用本 Skill。单一操作（如获取 group_id、帖子详情、回复评论）也应触发"
 metadata:
-  version: "3.5.1"
+  version: "3.5.2"
   channels: "cli（zsxq-cli，优先）/ mcp（call_zsxq_api，兜底）"
   cliHelp: "zsxq-cli --help"
 ---
@@ -94,7 +94,7 @@ metadata:
 | 查看星球标签 | → [`references/group-hashtags.md`](references/group-hashtags.md) |
 | 查看星球拉黑成员 / 黑名单 | → [`references/group-members.md#拉黑成员名单`](references/group-members.md#拉黑成员名单) |
 | 在星球内搜索内容（语义 / 关键词） | → [`references/topic-search.md`](references/topic-search.md) |
-| 已加入内容不足时补搜公开内容并推荐星球（公开主题 / 文件、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
+| 已加入内容不足时补搜公开内容并推荐星球（公开主题 / 文件、可点击预览图、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
 | 跨星球检索与比较观点 | → [`scenarios/search-across-groups.md`](references/scenarios/search-across-groups.md) |
 | 把星球内搜索结果做成 AI 总结 | → [`scenarios/summarize-search-results.md`](references/scenarios/summarize-search-results.md) |
 | 查看帖子详情 | → [`references/topic-detail.md`](references/topic-detail.md) |
