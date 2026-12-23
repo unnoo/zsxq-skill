@@ -62,7 +62,7 @@ zsxq-cli api raw --method GET --path /v2/search/public/files --query '{"keyword"
 
 - 候选实时重算、去重（最多 500 个），不可指定/扩充；空候选返回空数组，不调 ES、不退化全量。
 - 主题/文件分别按 `topic_id` / `file_id` 去重，同星球允许多条；翻页按实体 ID 去重。
-- 已加入无结果或不足，且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜，仅对确认未加入星球附加入链接。
+- 已加入无结果或不足，且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 [discover-public-content](scenarios/discover-public-content.md) 补搜；结果条目附主题链接，仅对确认未加入星球另附加入链接。
 - 旧 `/v2/search/topics`、`/v2/search/files` 是受 MCP 拦截的成员搜索，不得改用或绕过；本接口只读，不加入、不下单、不支付。
 
 ## 错误说明

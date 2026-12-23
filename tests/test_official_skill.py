@@ -101,6 +101,7 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("其中未加入的只保留关键词出现在公开预览中的主题", reference)
         self.assertIn("所有未加入星球的公开结果均脱敏 URL", reference)
         self.assertIn("免费免审核星球返回完整可见文本", reference)
+        self.assertIn("结果条目附主题链接", reference)
         self.assertNotIn(
             "未加入星球另只保留关键词出现在公开预览中的主题并脱敏 URL", reference
         )
@@ -130,6 +131,8 @@ class ConfigTest(unittest.TestCase):
         self.assertNotIn("拒绝星球外推荐", scenario)
         self.assertIn("要求向公开搜索指定 `group_id` / `group_ids`", scenario)
         self.assertIn("无需等用户再次要求", scenario)
+        self.assertIn("表格或列表的链接列使用主题链接", scenario)
+        self.assertIn("不要用加入链接替代主题链接", scenario)
 
         skill = (root / "skills/zsxq/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("无命中、结果不相关或不足以回答", skill)
@@ -148,6 +151,7 @@ class ConfigTest(unittest.TestCase):
             root / "skills/zsxq/references/share-links.md"
         ).read_text(encoding="utf-8")
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", share_links)
+        self.assertIn("在保留主题链接的同时提供加入/付费页", share_links)
 
     def test_high_level_routing_leaves_join_links_to_scenario(self):
         root = Path(__file__).resolve().parent.parent
