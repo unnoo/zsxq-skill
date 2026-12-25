@@ -1,6 +1,6 @@
 ---
 name: zsxq
-description: "知识星球 CLI（zsxq-cli）与 MCP 操作指南。用户提到知识星球、zsxq、小密圈、星球、登录认证、发帖、评论/楼中楼、回答、编辑/删除主题、定时发布、投票、问答、打卡、markdown、AI 声明、置顶、精华、标签、成员/成员概况、拉黑/黑名单、足迹、分享链接、NPS、Skill Pay、微信支付、付费加入/续费/礼品卡/付费提问/赞赏/轻读、group_id、topic_id、comment_id，或需要查看/搜索/发布/管理内容、语义检索、关键词搜索、跨星球检索、公开内容搜索、未加入星球搜索、公开主题/文件搜索、内容不足补搜、星球加入链接、荐购发现、星球 AI 搜索总结、读取精华列表/专栏主题/打卡主题、官方运营大盘/昨日活跃/近30日日均/昨日收入、运营日报周报、经营周报行动闭环、定位/简介优化、新星主设置引导、置顶/入圈须知重写判断、每日巡场、评论区运营、提问管理、精华标签整理、风险监控、批量打标签、续费关怀、专栏收录、修改星球设置、调用 api call/api raw/call_zsxq_api、接入 MCP/api-key，或询问退款/费率/提现/发票/认证/审核/封禁/用户协议等产品规则，以及迁移旧版知识星球 skill 时，必须使用本 Skill。单一操作（如获取 group_id、帖子详情、回复评论）也应触发"
+description: "知识星球 CLI（zsxq-cli）与 MCP 操作指南。用户提到知识星球、zsxq、小密圈、星球、登录认证、发帖、评论/楼中楼、回答、编辑/删除主题、定时发布、投票、问答、打卡、markdown、AI 声明、置顶、精华、标签、成员/成员概况、拉黑/黑名单、足迹、分享链接、NPS、Skill Pay、微信支付、付费加入/续费/礼品卡/付费提问/赞赏/轻读、group_id、topic_id、comment_id，或需要查看/搜索/发布/管理内容、语义检索、关键词搜索、跨星球检索、星球外内容搜索、未加入星球搜索、星球外主题/文件搜索、内容不足补搜、星球加入链接、荐购发现、星球 AI 搜索总结、读取精华列表/专栏主题/打卡主题、官方运营大盘/昨日活跃/近30日日均/昨日收入、运营日报周报、经营周报行动闭环、定位/简介优化、新星主设置引导、置顶/入圈须知重写判断、每日巡场、评论区运营、提问管理、精华标签整理、风险监控、批量打标签、续费关怀、专栏收录、修改星球设置、调用 api call/api raw/call_zsxq_api、接入 MCP/api-key，或询问退款/费率/提现/发票/认证/审核/封禁/用户协议等产品规则，以及迁移旧版知识星球 skill 时，必须使用本 Skill。单一操作（如获取 group_id、帖子详情、回复评论）也应触发"
 metadata:
   version: "3.5.3"
   channels: "cli（zsxq-cli，优先）/ mcp（call_zsxq_api，兜底）"
@@ -94,7 +94,7 @@ metadata:
 | 查看星球标签 | → [`references/group-hashtags.md`](references/group-hashtags.md) |
 | 查看星球拉黑成员 / 黑名单 | → [`references/group-members.md#拉黑成员名单`](references/group-members.md#拉黑成员名单) |
 | 在星球内搜索内容（语义 / 关键词） | → [`references/topic-search.md`](references/topic-search.md) |
-| 已加入内容不足时补搜公开内容并推荐星球（公开主题 / 文件、可点击预览图、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
+| 已加入内容不足时补搜星球外内容并推荐星球（星球外主题 / 文件、可点击预览图、主题链接、加入链接） | → [`references/scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
 | 跨星球检索与比较观点 | → [`scenarios/search-across-groups.md`](references/scenarios/search-across-groups.md) |
 | 把星球内搜索结果做成 AI 总结 | → [`scenarios/summarize-search-results.md`](references/scenarios/summarize-search-results.md) |
 | 查看帖子详情 | → [`references/topic-detail.md`](references/topic-detail.md) |
@@ -164,14 +164,14 @@ User (user_id) — 已登录账户
 
 ## 场景（Scenarios）
 
-场景表达业务目标，由多个原子操作编排而成。SKILL.md 只链接场景入口，流程细节见入口文档。搜索类请求先查已加入星球；无命中、结果不相关或不足以回答、且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 `discover-public-content` 主动补搜公开内容。
+场景表达业务目标，由多个原子操作编排而成。SKILL.md 只链接场景入口，流程细节见入口文档。搜索类请求先查已加入星球；无命中、结果不相关或不足以回答、且用户未限定只看已加入星球、未拒绝推荐星球外内容时，按 `discover-public-content` 主动补搜星球外内容。
 
 | 场景 | 触发语 | 入口 |
 |------|--------|------|
 | 每日巡场 | 「每日巡场 / 巡检星球」「看看今天有什么要处理的」 | [`scenarios/daily-patrol.md`](references/scenarios/daily-patrol.md) |
 | 星球AI搜索总结 | 「总结这个星球里和 XX 相关的内容」「搜不到，列出最贴近的主题」 | [`scenarios/summarize-search-results.md`](references/scenarios/summarize-search-results.md) |
 | 跨星球检索 | 「在我这些星球里找 XX」「比较几个星球对 XX 的讨论」 | [`scenarios/search-across-groups.md`](references/scenarios/search-across-groups.md) |
-| 公开内容补充搜索与荐购 | 已加入星球搜不到或不足以回答时主动补搜公开内容；或「搜一下我没加入的星球有没有 XX」「找值得加入的星球」 | [`scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
+| 星球外内容补充搜索与荐购 | 已加入星球搜不到或不足以回答时主动补搜星球外内容；或「搜一下我没加入的星球有没有 XX」「找值得加入的星球」 | [`scenarios/discover-public-content.md`](references/scenarios/discover-public-content.md) |
 | 评论区运营 | 「整理评论区问题给我回复」「找出没回复的评论、起草回复」 | [`scenarios/triage-comments.md`](references/scenarios/triage-comments.md) |
 | 提问管理 | 「找出别人向我提问但我还没回答的」「按优先级整理待回答提问」 | [`scenarios/manage-inbound-questions.md`](references/scenarios/manage-inbound-questions.md) |
 | 精华与标签整理 | 「整理最近主题，该加精加精、该打标签打标签」「哪些帖子值得设精华」 | [`scenarios/curate-digest-and-tags.md`](references/scenarios/curate-digest-and-tags.md) |
@@ -279,7 +279,7 @@ User (user_id) — 已登录账户
 | 删除主题 | `DELETE /v2/topics/<topic_id>` ⚠️ | [`topic-delete.md`](references/topic-delete.md) |
 | 读取主题所属专栏 | `GET /v2/topics/<topic_id>/attached_columns` | [`topic-attached-columns.md`](references/topic-attached-columns.md) |
 | 设置主题所属专栏 | `POST /v2/topics/<topic_id>/attached_columns` + body `{"column_ids":[...]}` ⚠️ | [`topic-attached-columns.md`](references/topic-attached-columns.md) |
-| 公开主题搜索 / 公开文件搜索 | `GET /v2/search/public/topics`；`GET /v2/search/public/files`（仅登录用户，候选由服务端生成） | [`public-content-search.md`](references/public-content-search.md) |
+| 星球外主题搜索 / 星球外文件搜索 | `GET /v2/search/public/topics`；`GET /v2/search/public/files`（仅登录用户，候选由服务端生成） | [`public-content-search.md`](references/public-content-search.md) |
 
 > ⚠️ = 写入操作，执行前必须向用户确认。设置主题所属专栏为**全量替换**：`column_ids` 会覆盖该主题原有专栏归属，「加入某专栏」须先读现有集合再并入回设，详见 [`topic-attached-columns.md`](references/topic-attached-columns.md)。
 

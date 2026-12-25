@@ -95,11 +95,11 @@ class ConfigTest(unittest.TestCase):
             "主题匹配 `content`（IK）和 `content.char_ngram`", reference
         )
         self.assertIn(
-            "付费或需审核星球的公开结果（无论是否已加入）按正文最多 60 字、回答最多 30 字截断",
+            "付费或需审核星球的星球外可见结果（无论是否已加入）按正文最多 60 字、回答最多 30 字截断",
             reference,
         )
-        self.assertIn("其中未加入的只保留关键词出现在公开预览中的主题", reference)
-        self.assertIn("所有未加入星球的公开结果均脱敏 URL", reference)
+        self.assertIn("其中未加入的只保留关键词出现在访客预览中的主题", reference)
+        self.assertIn("所有未加入星球的结果均脱敏 URL", reference)
         self.assertIn("免费免审核星球返回完整可见文本", reference)
         self.assertIn("结果条目附主题链接", reference)
         self.assertNotIn(
@@ -122,8 +122,8 @@ class ConfigTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("原样回传响应返回的 `index`", scenario)
         self.assertIn("已加入星球", scenario)
-        self.assertIn("主动搜索星球外公开内容", scenario)
-        self.assertIn("基于公开内容回答", scenario)
+        self.assertIn("主动搜索星球外内容", scenario)
+        self.assertIn("基于星球外内容回答", scenario)
         self.assertIn("https://m.zsxq.com/groups/{group_id}/join.html", scenario)
         self.assertIn("付费加入", scenario)
         self.assertIn("仅为确认未加入的星球提供加入链接", scenario)
@@ -131,7 +131,7 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("用户未限定只看已加入星球、未拒绝推荐星球外内容", scenario)
         self.assertNotIn("或拒绝星球外推荐", scenario)
         self.assertNotIn("拒绝星球外推荐", scenario)
-        self.assertIn("要求向公开搜索指定 `group_id` / `group_ids`", scenario)
+        self.assertIn("要求向星球外搜索指定 `group_id` / `group_ids`", scenario)
         self.assertIn("无需等用户再次要求", scenario)
         self.assertIn("表格或列表的链接列使用主题链接", scenario)
         self.assertIn("不要用加入链接替代主题链接", scenario)
@@ -161,7 +161,7 @@ class ConfigTest(unittest.TestCase):
             "[![主题预览](https://<thumbnail-url>)](https://wx.zsxq.com/group/{group_id}/topic/{topic_id})",
             share_links,
         )
-        self.assertIn("将 `https://<thumbnail-url>` 替换为公开响应返回的 `images[].thumbnail.url`", share_links)
+        self.assertIn("将 `https://<thumbnail-url>` 替换为星球外搜索响应返回的 `images[].thumbnail.url`", share_links)
         self.assertIn("点击图片进入主题页", share_links)
 
     def test_high_level_routing_leaves_join_links_to_scenario(self):

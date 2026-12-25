@@ -31,7 +31,7 @@ MCP 通道下所有操作通过底层接口工具 `call_zsxq_api` 调用，参�
 | 成员概况 | GET | `/v2/groups/{group_id}/members/{user_id}/summary` | 无 query；返回加入天数、主题数等成员统计，不是成员主题清单 |
 | 语义检索 | GET | `/v2/rag/topics/search` | `group_id`、`query` 必填；`size`（≤30）、`alias`、`start_time`/`end_time` 可选；无分页，不传 shape |
 | 关键词检索 | GET | `/v2/search/groups/{group_id}/topics` | `keyword`、`filter_roles`、`filter_types`、`order_by`、`index`、`count`；详见 [topic-search](topic-search.md) |
-| 公开搜索 | GET | `/v2/search/public/topics`、`/v2/search/public/files` | 仅登录；服务端候选，禁 `group_id`/`group_ids` |
+| 星球外搜索 | GET | `/v2/search/public/topics`、`/v2/search/public/files` | 仅登录；服务端候选，禁 `group_id`/`group_ids` |
 | 我发起的提问 | GET | `/v2/users/self/topics/questions` | `filter`（`unanswered`/`answered`）、`count`、`end_time` 可选 |
 | 向我发起的提问 | GET | `/v2/users/self/topics/answers` | 同上 |
 | 定时任务列表 | GET | `/v2/groups/{group_id}/scheduled_jobs` | 无；任务数组在 `body.resp_data.jobs[]` |
